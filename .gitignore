@@ -28,3 +28,7 @@ data/raw/oulad_check/
 *.tmp
 *.temp
 *.pdf
+!report/final_report.pdf
+
+# Microsoft Office temporary lock files
+~$*

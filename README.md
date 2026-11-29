@@ -46,7 +46,7 @@ After starting Streamlit, open `http://localhost:8501` in your browser:
 To execute the automated verification test suite:
 
 ```powershell
-# 1. Run unit test suite (5 validation tests)
+# 1. Run unit test suite (8 comprehensive validation tests)
 python -m unittest -v test_product_predict
 
 # 2. Verify parity between CLI reference and browser UI download
@@ -62,7 +62,8 @@ python src/audit_student_split.py
 
 | Deliverable | Location | Description |
 |---|---|---|
-| **Final Project Report** | [`report/final_report.md`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/report/final_report.md) | Complete final capstone report detailing problem, data, methodology, comparison, and limitations. |
+| **Final Project Report (PDF)** | [`report/final_report.pdf`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/report/final_report.pdf) | Official printable publication-quality final report with Galgotias University branding. |
+| **Final Project Report (Markdown)** | [`report/final_report.md`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/report/final_report.md) | Complete final capstone report detailing problem, data, methodology, comparison, and limitations. |
 | **Presentation Deck (8 Slides)** | [`presentation/project_presentation.pptx`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/presentation/project_presentation.pptx) | Official 8-slide presentation with Galgotias University branding and live demo sequence. |
 | **Step 7 Milestone Record** | [`docs/STEP-7.md`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/docs/STEP-7.md) | Technical review action list, demonstration rehearsal observations, and environment log. |
 | **Working Application** | [`app.py`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/app.py) | Streamlit interactive decision-support application. |
@@ -75,10 +76,10 @@ python src/audit_student_split.py
 
 | Metric | Threshold Baseline | ANN Model | Improvement |
 |---|---:|---:|---|
-| **Accuracy** | 72.78% | **82.77%** | +9.99 percentage points |
-| **Recall (At-Risk)** | 52.79% | **76.59%** | +23.80 percentage points |
-| **F1 Score** | 0.6734 | **0.8254** | +0.1520 |
-| **False Negatives (Missed Students)** | 1,228 | **609** | **50.4% reduction** |
+| **Accuracy** | 72.74% | **82.82%** | +10.08 percentage points |
+| **Recall (At-Risk)** | 52.71% | **78.09%** | +25.38 percentage points |
+| **F1 Score** | 0.6727 | **0.8285** | +0.1558 |
+| **False Negatives (Missed Students)** | 1,230 | **570** | **53.66% reduction** |
 
 ---
 

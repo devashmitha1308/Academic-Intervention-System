@@ -16,12 +16,13 @@ The following table summarizes all portal feedback, gaps identified, actions tak
 
 | Check or gap | Action and evidence | Status |
 |---|---|---|
+| Academic information available before prediction date | Audited OULAD assessment and submission dates. In `src/prepare_data.py`, enforced `(date >= 0) & (date <= 90) & (date_submitted <= 90)`, filtering out late submissions submitted after Day 90. Valid pre-cutoff TMA/CMA records: 62,585. | Verified |
 | Student overlap between training and test sets | Refactored `src/prepare_data.py` to use `GroupShuffleSplit` on `id_student`. Re-partitioned dataset into train (22,842 rows), validation (4,857 rows), and test (4,894 rows). Confirmed 0 student overlap via `src/audit_student_split.py` and `data/reports/student_split_audit.json`. | Closed (0.00% overlap) |
 | Notebook execution error in `02_ann_model.ipynb` | Fixed working directory path resolution in Cell 3 and updated model file checks in Cell 4. Re-executed all 11 notebook cells cleanly; verified 0 errors across all repository notebooks. | Resolved (0 errors) |
 | Missing visual evidence of working UI | Created high-resolution application screenshots in `docs/evidence/step5/`: `01_app_form.png`, `02_prediction_result.png`, and `03_validation_error.png`. | Completed |
-| Complete validation and comparison evidence | Retrained ANN classifier on student-isolated training split (`src/train_ann.py`), re-evaluated baseline vs ANN (`src/compare_baseline.py`), and updated metrics in `docs/STEP-3.md`, `docs/STEP-4.md`, `docs/STEP-5.md`, and `docs/STEP-6.md`. | Completed |
+| Complete validation and comparison evidence | Retrained ANN classifier on student-isolated training split (`src/train_ann.py`), re-evaluated baseline vs ANN (`src/compare_baseline.py`), and updated metrics in `docs/STEP-3.md`, `docs/STEP-4.md`, `docs/STEP-5.md`, and `docs/STEP-6.md`. ANN cuts missed students by 53.66% on test set. | Completed |
 | Re-check CLI vs UI prediction parity | Reran `src/check_product_prediction.py` and `src/compare_step6_predictions.py` on the refreshed validation sample. Verified 100% parity across all 20 features, predicted class, and label. | PASS |
-| Final comprehensive report and presentation | Created full final report in `report/final_report.md` and 8-slide presentation in `presentation/project_presentation.pptx` with Galgotias University branding. | Ready |
+| Final comprehensive report (MD + PDF) and presentation | Created full final report in `report/final_report.md`, generated publication-quality `report/final_report.pdf`, and 8-slide presentation in `presentation/project_presentation.pptx` with Galgotias University branding. | Ready |
 
 ## Demonstration rehearsal observations
 
@@ -29,7 +30,7 @@ The following observations were recorded during our technical rehearsal of the l
 
 | Case | Action | Expected behaviour | Rehearsal observation |
 |---|---|---|---|
-| **Normal Case** | Click "Load one existing example" and click "Predict Academic Risk & Supportive Action". | Form populates from `validation.csv` (row 0). App displays prediction status, probability meter, supportive action plan, and CSV download button. | Loaded Student STU-6516 (`AAA`, `2013J`, score 76.5%, clicks 587). Displayed `Class 0 - Lower Risk (Standard Academic Progress)`, risk probability `5.19%`, standard progress monitoring advice, and CSV download. |
+| **Normal Case** | Click "Load one existing example" and click "Predict Academic Risk & Supportive Action". | Form populates from `validation.csv` (row 0). App displays prediction status, probability meter, supportive action plan, and CSV download button. | Loaded Student STU-6516 (`AAA`, `2013J`, score 76.5%, clicks 587). Displayed `Class 0 - Lower Risk (Standard Academic Progress)`, risk probability `6.21%`, standard progress monitoring advice, and CSV download. |
 | **Boundary Case** | Reload sample, set `assessment_average` to `0.0%`, and submit. | Accepts boundary condition and computes valid model inference. | Accepted 0.0% score; displayed `Class 1 - Higher Risk`, risk probability `98.43%`, and faculty mentoring recommendation. |
 | **Invalid Case** | Reload sample, set `assessment_average` to `105.0%`, and submit. | Form validation catches out-of-range score; displays red inline alert banner and withholds prediction. | Displayed `assessment_average: score must be between 0 and 100.` Prediction cleanly withheld without unhandled exceptions. |
 | **Missing Model Recovery** | Simulate missing model artifact by temporarily renaming `ann_model.pkl`. | Interface catches missing dependency; shows explanatory alert prompting user to restore model. | Displayed `The saved model could not be loaded: Saved model or metadata is missing. Restore your Step 3 files.` Restored file and app resumed immediately. |

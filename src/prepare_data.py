@@ -61,6 +61,11 @@ def clean_assessment_data(student_assessment, assessments):
         errors="coerce"
     )
 
+    assessment_data["date_submitted"] = pd.to_numeric(
+        assessment_data["date_submitted"],
+        errors="coerce"
+    )
+
     assessment_data = assessment_data[
         assessment_data["score"].notna()
     ].copy()
@@ -70,14 +75,23 @@ def clean_assessment_data(student_assessment, assessments):
     ].copy()
 
     assessment_data = assessment_data[
+        assessment_data["date_submitted"].notna()
+    ].copy()
+
+    assessment_data = assessment_data[
         assessment_data["assessment_type"].isin(
             ["TMA", "CMA"]
         )
     ].copy()
 
+    # Academic information must have been available before the prediction date:
+    # 1. Assessment was scheduled on or before CUTOFF_DAY (days 0 to 90)
+    # 2. Student actually submitted the assessment on or before CUTOFF_DAY (date_submitted <= 90)
+    # Excludes late submissions made after day 90 to prevent temporal data leakage.
     assessment_data = assessment_data[
         (assessment_data["date"] >= 0)
         & (assessment_data["date"] <= CUTOFF_DAY)
+        & (assessment_data["date_submitted"] <= CUTOFF_DAY)
     ].copy()
 
     assessment_data["weighted_score"] = (

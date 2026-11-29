@@ -84,6 +84,13 @@ The project uses the **Open University Learning Analytics Dataset (OULAD)**, a p
 - Time cutoff: **Day 90** of the course presentation (approximately week 12–13), capturing early-semester engagement before final examinations.
 - Target definition: Students who withdrew or failed the course are labeled `risk = 1` (positive class); students who passed or achieved distinction are labeled `risk = 0` (negative class).
 
+#### Pre-Prediction Date Academic Information Availability Check
+To eliminate lookahead bias and temporal data leakage, we explicitly audited all academic indicators to ensure that every record utilized was strictly available **before or on the Day 90 prediction cutoff**:
+1. **Assessment Submission Filtering**: In OULAD, `assessments.csv` contains the scheduled deadline (`date`), whereas `studentAssessment.csv` records the actual student submission date (`date_submitted`). We enforce:
+   $$\text{Pre-cutoff TMA/CMA Condition} = (0 \le \text{date} \le 90) \land (\text{date\_submitted} \le 90)$$
+   This filters out late submissions turned in after Day 90 (which total 2,056 delayed submissions in raw records) because those marks were not yet available to mentors on the prediction date. Valid pre-cutoff TMA/CMA records: **62,585**.
+2. **VLE Interaction Filtering**: VLE clickstream logs are restricted to interactions recorded between days 0 and 90 (`0 <= date <= 90`), excluding post-Day-90 activity.
+
 #### Strict Student-Level Group Isolation (`GroupShuffleSplit`)
 In response to instructor technical review, we audited student overlap across data splits. Because students frequently register for multiple modules (3,538 students, or 12.3% of the dataset), naive random row-level splitting causes data leakage where the same student appears in both training and test sets across different courses.
 
@@ -154,19 +161,19 @@ The following metrics are saved in `data/reports/step4_comparison.csv` and plott
 
 | Model | Accuracy | Precision | Recall | F1 Score | False Positives | False Negatives |
 |---|---:|---:|---:|---:|---:|---:|
-| **Threshold Baseline** | 0.7179 | **0.9242** | 0.5080 | 0.6556 | **107** | 1,263 |
-| **ANN Pipeline** | **0.8209** | 0.9008 | **0.7429** | **0.8143** | 210 | **660** |
+| **Threshold Baseline** | 0.7186 | **0.9237** | 0.5095 | 0.6568 | **108** | 1,259 |
+| **ANN Pipeline** | **0.8229** | 0.8853 | **0.7639** | **0.8202** | 254 | **606** |
 
 #### Held-Out Test Split Comparison (4,894 rows)
 
 | Model | Accuracy | Precision | Recall | F1 Score | False Positives | False Negatives |
 |---|---:|---:|---:|---:|---:|---:|
-| **Threshold Baseline** | 0.7278 | **0.9296** | 0.5279 | 0.6734 | **104** | 1,228 |
-| **ANN Pipeline** | **0.8277** | 0.8949 | **0.7659** | **0.8254** | 234 | **609** |
+| **Threshold Baseline** | 0.7274 | **0.9295** | 0.5271 | 0.6727 | **104** | 1,230 |
+| **ANN Pipeline** | **0.8282** | 0.8823 | **0.7809** | **0.8285** | 271 | **570** |
 
 #### Quantitative Interpretation
-1. **Accuracy & F1 Gains**: On the held-out test set, the ANN achieves an overall accuracy of **82.77%** (a **9.99 percentage point increase** over the 72.78% baseline) and an F1 score of **0.8254** (compared to 0.6734 for the baseline).
-2. **False Negative Reduction (Halving Missed Students)**: In an academic intervention system, false negatives (failing to identify a student who needs help) carry significant educational risk. The baseline misses **1,228** at-risk students on the test set, whereas the ANN misses only **609**—representing a **50.4% reduction in missed at-risk students**.
+1. **Accuracy & F1 Gains**: On the held-out test set, the ANN achieves an overall accuracy of **82.82%** (a **10.08 percentage point increase** over the 72.74% baseline) and an F1 score of **0.8285** (compared to 0.6727 for the baseline).
+2. **False Negative Reduction (Halving Missed Students)**: In an academic intervention system, false negatives (failing to identify a student who needs help) carry significant educational risk. The baseline misses **1,230** at-risk students on the test set, whereas the ANN misses only **570**—representing a **53.66% reduction in missed at-risk students**.
 3. **Multi-Modal Signals**: The ANN leverages virtual learning clicks and attendance/activity frequency alongside scores, enabling it to detect disengaging students whose assessment averages have not yet dropped below 50.
 
 ---
@@ -174,8 +181,8 @@ The following metrics are saved in `data/reports/step4_comparison.csv` and plott
 ### 8. Results, Errors and Limitations
 
 #### Error Analysis
-- **False Positives (234 cases on test)**: The ANN flags 234 students who ultimately passed as being at risk. Review indicates these are often students with lower initial engagement who accelerated their study closer to final exams. For an intervention tool, a false positive results in a supportive check-in, which carries minimal harm compared to a missed failure.
-- **False Negatives (609 cases on test)**: Missed students often submitted high-scoring early assignments but experienced acute personal, health, or financial difficulties later in the semester after Day 90.
+- **False Positives (271 cases on test)**: The ANN flags 271 students who ultimately passed as being at risk. Review indicates these are often students with lower initial engagement who accelerated their study closer to final exams. For an intervention tool, a false positive results in a supportive check-in, which carries minimal harm compared to a missed failure.
+- **False Negatives (570 cases on test)**: Missed students often submitted high-scoring early assignments but experienced acute personal, health, or financial difficulties later in the semester after Day 90.
 
 #### Known Limitations
 1. **Temporal Horizon**: Indicators are truncated at Day 90. Acute life events occurring in the second half of the semester cannot be captured by early-warning features.
@@ -197,22 +204,26 @@ The following metrics are saved in `data/reports/step4_comparison.csv` and plott
 
 #### Automated Testing & Verification
 1. **Unit Testing (`test_product_predict.py`)**:
-   - `python -m unittest -v test_product_predict` runs 5 test suites:
+   - `python -m unittest -v test_product_predict` executes 8 comprehensive automated unit test suites:
      - `test_normal`: Validates standard student record conversion.
      - `test_assessment_boundaries`: Validates edge conditions at 0.0% and 100.0%.
      - `test_invalid_assessment_scores`: Rejects negative scores, scores > 100%, non-finite numbers, and text.
      - `test_negative_measurements`: Rejects negative clicks, attempts, credits, and active days.
      - `test_missing_feature`: Rejects incomplete payloads.
-   - Status: **5/5 tests passed in 0.001s (OK)**.
+     - `test_end_to_end_inference`: Validates full model inference returning valid probability, classes, and advice.
+     - `test_disengaged_high_risk_prediction`: Verifies that a severely disengaged student profile triggers high-risk alerts.
+     - `test_unknown_categorical_resilience`: Verifies robust handling of unseen categorical categories.
+   - Status: **8/8 tests passed (OK in ~3.8s)**.
 2. **CLI vs UI Parity (`src/compare_step6_predictions.py`)**:
    - Compares UI export `data/reports/step6_ui_prediction.csv` with CLI reference `data/reports/step5_ui_reference_prediction.csv`.
+   - Sample Student STU-6516 (`AAA`, `2013J`, score 76.5%, clicks 587) yields: Class 0 (Lower Risk), Probability 6.21%.
    - Result: `PASS: All twenty inputs, the predicted class and the label match.`
 
 ---
 
 ### 10. Limits and Conclusion
 
-The Student Performance and Academic Intervention System (SC03) successfully demonstrates that combining student demographics, early assessment scores, and virtual learning environment engagement through an Artificial Neural Network achieves superior screening performance compared to simple score thresholds. By reducing missed at-risk students by 50.4%, the system serves as an effective, ethical decision-support aid for educators.
+The Student Performance and Academic Intervention System (SC03) successfully demonstrates that combining student demographics, early assessment scores, and virtual learning environment engagement through an Artificial Neural Network achieves superior screening performance compared to simple score thresholds. By reducing missed at-risk students by 53.66%, the system serves as an effective, ethical decision-support aid for educators.
 
 Future improvements include incorporating temporal clickstream time-series modeling (LSTM/GRU) and integrating natural language feedback from discussion forums.
 

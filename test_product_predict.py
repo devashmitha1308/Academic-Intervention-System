@@ -1,7 +1,7 @@
 """Automated validation unit tests for SC03 Product V1."""
 
 import unittest
-from src.product_predict import FEATURES, validate_inputs
+from src.product_predict import FEATURES, validate_inputs, load_model, predict_one
 
 
 class ValidationTests(unittest.TestCase):
@@ -69,6 +69,46 @@ class ValidationTests(unittest.TestCase):
         self.values.pop("assessment_average")
         with self.assertRaises(ValueError):
             validate_inputs(self.values)
+
+    def test_end_to_end_inference(self):
+        """Verify that load_model and predict_one return complete decision-support payload."""
+        model = load_model()
+        result = predict_one(model, self.values)
+        self.assertIn("predicted_class", result)
+        self.assertIn("risk_probability", result)
+        self.assertIn("label", result)
+        self.assertIn("recommendation", result)
+        self.assertIn("notice", result)
+        self.assertIn(result["predicted_class"], (0, 1))
+        self.assertTrue(0.0 <= result["risk_probability"] <= 1.0)
+        for feat in FEATURES:
+            self.assertIn(feat, result)
+
+    def test_disengaged_high_risk_prediction(self):
+        """Verify that a severely disengaged student profile triggers high-risk recommendation."""
+        model = load_model()
+        disengaged = self.values.copy()
+        disengaged["assessment_average"] = "15.0"
+        disengaged["assessment_max"] = "20.0"
+        disengaged["assessment_min"] = "10.0"
+        disengaged["assessment_weighted_average"] = "15.0"
+        disengaged["total_clicks"] = "5.0"
+        disengaged["active_days"] = "2.0"
+        disengaged["unique_resources"] = "3.0"
+        result = predict_one(model, disengaged)
+        self.assertEqual(result["predicted_class"], 1)
+        self.assertGreater(result["risk_probability"], 0.70)
+        self.assertIn("Higher Risk", result["label"])
+
+    def test_unknown_categorical_resilience(self):
+        """Verify that unseen categorical values do not crash model inference."""
+        model = load_model()
+        unseen = self.values.copy()
+        unseen["region"] = "Nonexistent Custom Region"
+        unseen["highest_education"] = "Unknown Degree"
+        result = predict_one(model, unseen)
+        self.assertIn(result["predicted_class"], (0, 1))
+        self.assertTrue(0.0 <= result["risk_probability"] <= 1.0)
 
 
 if __name__ == "__main__":

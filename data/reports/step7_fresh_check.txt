@@ -1,9 +1,13 @@
 === STEP 7 VERIFICATION RUN ===
-Timestamp: 2026-11-29 00:08:31.201335
+Timestamp: 2026-11-29 10:44:35.057865
 
---- 1. UNIT TESTS (test_product_predict.py) ---
+--- 1. AUTOMATED UNIT TESTS (test_product_predict.py) ---
 test_assessment_boundaries (test_product_predict.ValidationTests.test_assessment_boundaries)
 Verify boundary inputs at exactly 0% and 100% for academic scores. ... ok
+test_disengaged_high_risk_prediction (test_product_predict.ValidationTests.test_disengaged_high_risk_prediction)
+Verify that a severely disengaged student profile triggers high-risk recommendation. ... ok
+test_end_to_end_inference (test_product_predict.ValidationTests.test_end_to_end_inference)
+Verify that load_model and predict_one return complete decision-support payload. ... ok
 test_invalid_assessment_scores (test_product_predict.ValidationTests.test_invalid_assessment_scores)
 Verify rejection of out-of-range, blank, non-numeric, and non-finite scores. ... ok
 test_missing_feature (test_product_predict.ValidationTests.test_missing_feature)
@@ -12,9 +16,11 @@ test_negative_measurements (test_product_predict.ValidationTests.test_negative_m
 Verify rejection of negative values for counts, attempts, credits, and engagement. ... ok
 test_normal (test_product_predict.ValidationTests.test_normal)
 Verify that a valid normal student record passes validation. ... ok
+test_unknown_categorical_resilience (test_product_predict.ValidationTests.test_unknown_categorical_resilience)
+Verify that unseen categorical values do not crash model inference. ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.000s
+Ran 8 tests in 4.604s
 
 OK
 

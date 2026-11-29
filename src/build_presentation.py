@@ -290,11 +290,11 @@ def build_presentation():
     card_h3 = 2600000
     top3 = 3500000
 
-    add_card(s3, left1, top3, card_w3, card_h3, "Strict Student-Level Isolation (GroupShuffleSplit)", [
-        ("Source Dataset", "Open University Learning Analytics Dataset (OULAD) with 32,593 module registrations across 28,785 unique students."),
-        ("Multi-Course Overlap", "3,538 students (12.3%) enrolled in multiple courses. Standard row splitting causes student leakage between train and test!"),
+    add_card(s3, left1, top3, card_w3, card_h3, "Strict Student-Level Isolation & Pre-Prediction Cutoff", [
+        ("Source Dataset", "Open University Learning Analytics Dataset (OULAD) with 32,593 registrations across 28,785 students."),
+        ("Pre-Prediction Cutoff", "Enforced (date <= 90) & (date_submitted <= 90), strictly excluding 2,056 post-Day-90 late submissions. Valid pre-cutoff records: 62,585."),
         ("Group Isolation", "Implemented GroupShuffleSplit on 'id_student' in src/prepare_data.py. Verified exactly 0.00% student overlap via audit."),
-        ("Day 90 Temporal Cutoff", "All VLE clicks and assessment metrics are strictly truncated at Day 90 (approx. week 12) for realistic early warning.")
+        ("Zero Data Leakage", "All VLE clicks and assessment metrics are strictly truncated before prediction date to prevent temporal lookahead bias.")
     ])
 
     add_card(s3, left2, top3, card_w3, card_h3, "Preprocessing Pipeline Without Leakage", [
@@ -393,11 +393,11 @@ def build_presentation():
 
     h5 = ["Evaluation Metric", "Threshold Baseline (Pass Mark <= 50%)", "ANN Pipeline (MLP 64, 32)", "Performance Gain / Impact"]
     rows5 = [
-        ["Accuracy", "72.78% (3,562 / 4,894)", "82.77% (4,051 / 4,894)", "+9.99% overall accuracy gain"],
-        ["Precision (Class 1)", "92.96% (1,373 / 1,477)", "89.49% (1,992 / 2,226)", "High-confidence intervention alerts"],
-        ["Recall (Class 1)", "52.79% (1,373 / 2,601)", "76.59% (1,992 / 2,601)", "+23.80% gain in at-risk detection"],
-        ["F1-Score (Class 1)", "0.6734", "0.8254", "+0.1520 improvement in harmonic balance"],
-        ["False Negatives (Missed)", "1,228 missed students", "609 missed students", "50.4% reduction in missed at-risk students!"]
+        ["Accuracy", "72.74% (3,560 / 4,894)", "82.82% (4,053 / 4,894)", "+10.08% overall accuracy gain"],
+        ["Precision (Class 1)", "92.95% (1,371 / 1,475)", "88.23% (2,031 / 2,302)", "High-confidence intervention alerts"],
+        ["Recall (Class 1)", "52.71% (1,371 / 2,601)", "78.09% (2,031 / 2,601)", "+25.38% gain in at-risk detection"],
+        ["F1-Score (Class 1)", "0.6727", "0.8285", "+0.1558 improvement in harmonic balance"],
+        ["False Negatives (Missed)", "1,230 missed students", "570 missed students", "53.66% reduction in missed at-risk students!"]
     ]
 
     for c_idx, h in enumerate(h5):
@@ -435,7 +435,7 @@ def build_presentation():
     ])
 
     add_card(s5, left2, 4600000, 5250000, 1550000, "Key Quantitative Takeaway", [
-        ("Halving Missed Students", "ANN cuts false negatives from 1,228 to 609—a 50.4% reduction in students slipping through without support."),
+        ("Halving Missed Students", "ANN cuts false negatives from 1,230 to 570—a 53.66% reduction in students slipping through without support."),
         ("Multi-Modal Engagement", "ANN detects early disengagement from VLE activity drops before grades collapse below 50%.")
     ])
 
@@ -447,19 +447,19 @@ def build_presentation():
 
     add_card(s6, left1, top1, card_w, card_h, "1. Critical False Negative Reduction", [
         ("Educational Consequence", "In academic retention, False Negatives are the most dangerous failure mode (students who drop out unassisted)."),
-        ("Measured Improvement", "The ANN decreases False Negatives from 1,228 to 609 on held-out test data (50.4% reduction)."),
+        ("Measured Improvement", "The ANN decreases False Negatives from 1,230 to 570 on held-out test data (53.66% reduction)."),
         ("Early Warning Mechanism", "ANN synthesizes VLE interactions (clicks, active days) to identify disengagement before mid-term assessments fail.")
     ])
 
     add_card(s6, left2, top1, card_w, card_h, "2. False Positive Error Analysis", [
-        ("Trade-off Characterization", "ANN generates 234 False Positives on test data (students flagged who ultimately passed)."),
+        ("Trade-off Characterization", "ANN generates 271 False Positives on test data (students flagged who ultimately passed)."),
         ("Asymmetric Cost", "In higher education, a False Positive triggers a supportive mentor check-in, which carries virtually zero harm."),
         ("Behavioral Finding", "Analysis reveals these students had low early clicks but surged in study activity closer to final exams.")
     ])
 
     add_card(s6, left1, top2, card_w, card_h, "3. Temporal Cutoff Horizon (Day 90)", [
         ("Design Constraint", "All features are truncated at Day 90 (approx. week 12) to enable actionable early-semester interventions."),
-        ("Residual Misses", "Remaining 609 False Negatives often reflect students who performed well in weeks 1–12 but suffered personal crises later."),
+        ("Residual Misses", "Remaining 570 False Negatives often reflect students who performed well in weeks 1–12 but suffered personal crises later."),
         ("Solution Boundary", "No early-warning static classifier can foresee unforeseen post-Day-90 life, financial, or medical events.")
     ])
 
@@ -496,10 +496,10 @@ def build_presentation():
     left_r7 = left1 + img_w + 358500
 
     add_card(s7, left_r7, img_top, card_w7, card_h7, "Rigorous Rehearsal & Testing Evidence", [
-        ("Normal Case (Row 0)", "Loaded STU-6516 (Module AAA, 2013J, score 76.5%, clicks 587) -> Class 0 (Lower Risk), prob 5.19%, standard monitoring advice."),
+        ("Normal Case (Row 0)", "Loaded STU-6516 (Module AAA, 2013J, score 76.5%, clicks 587) -> Class 0 (Lower Risk), prob 6.21%, standard monitoring advice."),
         ("Boundary Case (Score 0%)", "Loaded score = 0.0% -> Correctly evaluated as Class 1 (Higher Risk), prob 98.43%, triggers urgent mentor outreach."),
         ("Invalid Input Rejection", "Tested score = 105.0% -> Inline red validation banner caught out-of-range value; prediction cleanly withheld without server crash."),
-        ("Automated Unit Tests", "python -m unittest -v test_product_predict -> 5/5 unit tests passed (OK in 0.001s)."),
+        ("Automated Unit Tests", "python -m unittest -v test_product_predict -> 8/8 unit tests passed (OK in ~4.6s)."),
         ("CLI vs UI Prediction Parity", "python src/compare_step6_predictions.py -> PASS: All 20 inputs, predicted class, and label match identically.")
     ])
 
@@ -535,16 +535,16 @@ def build_presentation():
     add_header(s8, "Conclusion, contributions and next work", 8)
 
     add_card(s8, left1, top1, card_w, card_h, "1. Key Findings & Project Impact", [
-        ("Performance Superiority", "The ANN achieves 82.77% test accuracy and 76.59% recall, substantially outperforming the 72.78% baseline."),
-        ("50.4% Fewer Missed Students", "Halves false negatives from 1,228 to 609, ensuring early intervention reaches at-risk learners."),
+        ("Performance Superiority", "The ANN achieves 82.82% test accuracy and 78.09% recall, substantially outperforming the 72.74% baseline."),
+        ("53.7% Fewer Missed Students", "Cuts false negatives from 1,230 to 570, ensuring early intervention reaches at-risk learners."),
         ("Multi-Modal Advantage", "Proves that combining clickstream engagement with grades detects disengagement weeks before exam failure.")
     ])
 
     add_card(s8, left2, top1, card_w, card_h, "2. Individual Contributions (NeuroNexus)", [
-        ("Devashmitha (Lead)", "Data isolation with GroupShuffleSplit (zero leakage across 28,785 students)."),
+        ("Devashmitha (Lead)", "Data isolation with GroupShuffleSplit (zero leakage across 28,785 students) & pre-prediction cutoff check."),
         ("Modeling & Baseline", "Trained MLPClassifier neural pipeline; engineered 50%-cutoff comparator with paired evaluation."),
-        ("Product & Quality", "Developed Streamlit interactive UI, input validator, 5 automated unit tests, and CLI-UI parity checks."),
-        ("Documentation", "Authored comprehensive Step 1-7 reports, presentation deck, and verification logs.")
+        ("Product & Quality", "Developed Streamlit interactive UI, input validator, 8 automated unit tests, and CLI-UI parity checks."),
+        ("Viva Readiness", "Prepared for project presentation & viva on 6 December 2026 (Galgotias University, Section 32).")
     ])
 
     add_card(s8, left1, top2, card_w, card_h, "3. Future Directions (Step 8 & Beyond)", [
@@ -562,8 +562,13 @@ def build_presentation():
 
     # Save presentation
     output_path = Path("presentation/project_presentation.pptx")
-    prs.save(str(output_path))
-    print(f"SUCCESS: Created {output_path} with {len(prs.slides)} slides.")
+    alt_path = Path("presentation/SC03_NeuroNexus_Project_Presentation.pptx")
+    try:
+        prs.save(str(output_path))
+        print(f"SUCCESS: Created {output_path} with {len(prs.slides)} slides.")
+    except PermissionError:
+        prs.save(str(alt_path))
+        print(f"SUCCESS: Created {alt_path} with {len(prs.slides)} slides (original file was open/locked).")
 
 if __name__ == "__main__":
     build_presentation()
