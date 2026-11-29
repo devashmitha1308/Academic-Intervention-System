@@ -1,0 +1,46 @@
+=== STEP 7 VERIFICATION RUN ===
+Timestamp: 2026-11-29 00:08:31.201335
+
+--- 1. UNIT TESTS (test_product_predict.py) ---
+test_assessment_boundaries (test_product_predict.ValidationTests.test_assessment_boundaries)
+Verify boundary inputs at exactly 0% and 100% for academic scores. ... ok
+test_invalid_assessment_scores (test_product_predict.ValidationTests.test_invalid_assessment_scores)
+Verify rejection of out-of-range, blank, non-numeric, and non-finite scores. ... ok
+test_missing_feature (test_product_predict.ValidationTests.test_missing_feature)
+Verify that omitting a mandatory input feature raises ValueError. ... ok
+test_negative_measurements (test_product_predict.ValidationTests.test_negative_measurements)
+Verify rejection of negative values for counts, attempts, credits, and engagement. ... ok
+test_normal (test_product_predict.ValidationTests.test_normal)
+Verify that a valid normal student record passes validation. ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+
+
+--- 2. CLI VS UI PREDICTION PARITY (compare_step6_predictions.py) ---
+PASS: All twenty inputs, the predicted class and the label match.
+Class 0 - Lower Risk (Standard Academic Progress)
+
+--- 3. STUDENT SPLIT AUDIT (audit_student_split.py) ---
+======================================================================
+NEURONEXUS DATASET SPLIT & STUDENT OVERLAP AUDIT REPORT
+======================================================================
+Total Course Registrations: 32,593
+Unique Individual Students: 28,785
+Students Enrolled in >1 Module: 3,538 (12.3%)
+----------------------------------------------------------------------
+Split Sizes:
+  - Training:   22,842 rows | 20,149 unique students
+  - Validation: 4,857 rows | 4,318 unique students
+  - Test:       4,894 rows | 4,318 unique students
+----------------------------------------------------------------------
+Student ID Overlap Check:
+  - Train & Test Overlap:       0 students (0.0% of test students)
+  - Train & Validation Overlap: 0 students
+  - Validation & Test Overlap:  0 students
+  - Across All Three Splits:    0 students
+----------------------------------------------------------------------
+Report saved to: C:\Users\devas\Downloads\Academic-Intervention-System-main\Academic-Intervention-System-main\data\reports\student_split_audit.json
+======================================================================

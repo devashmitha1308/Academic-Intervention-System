@@ -1,0 +1,7 @@
+# Pinned direct runtime requirements for Step 7 verification and demonstration
+numpy==2.4.6
+pandas==3.0.6
+scikit-learn==1.9.1
+streamlit==1.64.0
+matplotlib==3.10.9
+python-pptx==1.0.2

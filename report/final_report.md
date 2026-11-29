@@ -1,0 +1,237 @@
+# SC03 — Student Performance and Academic Intervention System
+
+## Final Project Report
+
+---
+
+### 1. Project and Author
+
+- **Project Code**: SC03
+- **Project Title**: Student Performance and Academic Intervention System
+- **Team Name**: NeuroNexus
+- **Student Author**: Devashmitha (Admission / Registration details on portal)
+- **Course & Section**: Soft Computing Capstone Project (Section 32)
+- **Institution**: Galgotias University
+- **Faculty Guide**: Bipul Kumar Shahi
+- **Active Git Branch**: `step-7-final-documentation`
+- **Public Repository**: [https://github.com/devashmitha1308/Academic-Intervention-System](https://github.com/devashmitha1308/Academic-Intervention-System)
+
+---
+
+### 2. Problem and Intended User
+
+#### Problem Statement
+In higher education distance and blended learning environments, identifying students struggling with coursework often happens too late—typically after mid-semester examinations or final course withdrawal deadlines. Proactive student retention requires automated early screening that flags struggling learners during the initial weeks of study so that faculty mentors can intervene with timely academic support.
+
+#### Intended User and Operational Setting
+The system is built specifically for **faculty mentors, academic advisors, and course coordinators**. A mentor enters or reviews a student's early academic and virtual learning environment (VLE) interaction indicators up to day 90 of the semester. 
+
+#### Supported Decision
+The software provides **decision support**:
+1. It categorizes the student's risk profile into **Lower Risk (Standard Academic Progress)** or **Higher Risk (Academic Intervention Recommended)**.
+2. It calculates an estimated **posterior risk probability**.
+3. It generates an actionable, supportive **intervention recommendation** (e.g., scheduling a mentor consultation, structuring a study timetable, reviewing upcoming assessment milestones).
+
+#### Ethical Boundary & Responsible Use
+The system is strictly an advisory aid to trigger supportive outreach. It is explicitly programmed **not** to certify academic competence, guarantee exam outcomes, or automate punitive administrative actions against students.
+
+---
+
+### 3. Inputs and Output
+
+#### Input Schema (20 Indicators)
+The system collects 20 anonymous student indicators categorized into three functional groups:
+
+| Group | Field Name | Type | Units / Range | Meaning |
+|---|---|---|---|---|
+| **Course & Demographics** | `code_module` | Categorical | AAA to GGG | Anonymous module identifier |
+| | `code_presentation` | Categorical | 2013B to 2014J | Academic cohort semester |
+| | `gender` | Categorical | M, F | Student gender |
+| | `region` | Categorical | 13 UK regions | Geographic location |
+| | `highest_education` | Categorical | 5 levels | Prior qualification level |
+| | `imd_band` | Categorical | 0-10% to 90-100% | Deprivation index decile |
+| | `age_band` | Categorical | 0-35, 35-55, 55<= | Age cohort |
+| | `disability` | Categorical | Y, N | Declared disability status |
+| | `num_of_prev_attempts`| Numeric | Integer $\ge 0$ | Past attempts at this course |
+| | `studied_credits` | Numeric | Integer $\ge 0$ | Currently enrolled credits |
+| **Academic Performance** | `assessment_average` | Numeric | Percentage [0, 100] | Mean score across early assignments |
+| | `assessment_count` | Numeric | Integer $\ge 0$ | Number of submitted assignments |
+| | `assessment_max` | Numeric | Percentage [0, 100] | Highest assessment score |
+| | `assessment_min` | Numeric | Percentage [0, 100] | Lowest assessment score |
+| | `assessment_weighted_average` | Numeric | Percentage [0, 100] | Credit-weighted assessment score |
+| **VLE Engagement** | `total_clicks` | Numeric | Integer $\ge 0$ | Cumulative online learning interactions |
+| | `average_clicks` | Numeric | Float $\ge 0$ | Mean clicks per resource |
+| | `maximum_clicks` | Numeric | Integer $\ge 0$ | Peak clicks on a single resource |
+| | `active_days` | Numeric | Integer $\ge 0$ | Distinct days logged into course platform |
+| | `unique_resources` | Numeric | Integer $\ge 0$ | Number of unique course materials accessed |
+
+#### System Outputs
+1. `predicted_class`: Integer binary label (`0` = Lower Risk, `1` = Higher Risk).
+2. `label`: Plain-language status: *"Higher Risk (Academic Intervention Recommended)"* or *"Lower Risk (Standard Academic Progress)"*.
+3. `risk_probability`: Calibrated model probability (0.00% to 100.00%).
+4. `recommendation`: Supportive mentoring guidance customized to the risk status.
+5. `notice`: Mandatory ethical decision-support disclaimer.
+6. `CSV Export`: Downloadable record (`step5_prediction.csv`) containing all inputs and model predictions for institutional record-keeping.
+
+---
+
+### 4. Data and Assumptions
+
+#### Data Source and Scale
+The project uses the **Open University Learning Analytics Dataset (OULAD)**, a publicly available dataset licensed under CC BY 4.0:
+- Raw dataset size: 32,593 student-module registrations across 28,785 unique individual students.
+- Raw tables integrated: `studentInfo.csv`, `studentAssessment.csv`, `assessments.csv`, and `studentVle.csv`.
+- Time cutoff: **Day 90** of the course presentation (approximately week 12–13), capturing early-semester engagement before final examinations.
+- Target definition: Students who withdrew or failed the course are labeled `risk = 1` (positive class); students who passed or achieved distinction are labeled `risk = 0` (negative class).
+
+#### Strict Student-Level Group Isolation (`GroupShuffleSplit`)
+In response to instructor technical review, we audited student overlap across data splits. Because students frequently register for multiple modules (3,538 students, or 12.3% of the dataset), naive random row-level splitting causes data leakage where the same student appears in both training and test sets across different courses.
+
+To enforce strict, unbiased evaluation on unseen students, [`src/prepare_data.py`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/src/prepare_data.py) implements `GroupShuffleSplit` on `id_student`:
+
+```python
+train_gss = GroupShuffleSplit(n_splits=1, test_size=0.30, random_state=42)
+train_idx, temp_idx = next(train_gss.split(data, groups=data["id_student"]))
+
+val_test_gss = GroupShuffleSplit(n_splits=1, test_size=0.50, random_state=42)
+val_idx, test_idx = next(val_test_gss.split(temp, groups=temp["id_student"]))
+```
+
+**Partitioning Verification (`data/reports/student_split_audit.json`)**:
+- **Training Split**: 22,842 registrations | 20,149 unique students (52.71% at-risk)
+- **Validation Split**: 4,857 registrations | 4,318 unique students (52.85% at-risk)
+- **Test Split**: 4,894 registrations | 4,318 unique students (53.15% at-risk)
+- **Cross-Split Student Overlap**: **0 students (0.00%) across all three splits**.
+
+---
+
+### 5. Method Actually Implemented
+
+#### Pipeline Architecture
+The neural classifier is implemented as a scikit-learn `Pipeline` to encapsulate preprocessing and inference without data leakage:
+
+```mermaid
+flowchart LR
+    A["Raw 20 Inputs"] --> B["ColumnTransformer"]
+    B --> C["Numeric: SimpleImputer + StandardScaler"]
+    B --> D["Categorical: SimpleImputer + OneHotEncoder"]
+    C --> E["MLPClassifier ANN (64, 32 ReLU)"]
+    D --> E
+    E --> F["Risk Class, Probability & Recommendation"]
+```
+
+1. **Preprocessing Transformer (`ColumnTransformer`)**:
+   - Numeric Pipeline: Median imputation (`SimpleImputer(strategy='median')`) followed by standard feature scaling (`StandardScaler()`).
+   - Categorical Pipeline: Most frequent imputation (`SimpleImputer(strategy='most_frequent')`) followed by one-hot encoding (`OneHotEncoder(handle_unknown='ignore')`).
+   - All transformers are fitted **strictly on training rows only** and applied downstream during validation, testing, and UI inference.
+2. **Artificial Neural Network (`MLPClassifier`)**:
+   - Hidden Layers: 2 hidden layers with 64 and 32 neurons.
+   - Activation Function: Rectified Linear Unit (ReLU).
+   - Optimizer: Adam with adaptive learning rate.
+   - Regularization: Early stopping enabled on an internal validation fraction with `max_iter=150`, `random_state=42`.
+3. **Artifact Persistence**:
+   - Model artifact: `models/ann_model.pkl` (fitted pipeline).
+   - Metadata artifact: `models/ann_model_metadata.json` (feature ordering, hyperparameters, split sizes).
+
+---
+
+### 6. Simple Baseline Alternative
+
+To evaluate whether the non-linear multi-layer perceptron provides meaningful predictive utility over traditional heuristics, we formulated an assessment-based threshold baseline:
+
+$$\text{Prediction} = \begin{cases} 1 \quad (\text{Higher Risk}), & \text{if } \text{assessment\_average} \le 50.0 \\ 0 \quad (\text{Lower Risk}), & \text{otherwise} \end{cases}$$
+
+- **Properties**: The 50.0% cutoff reflects the standard university passing grade threshold. It is fixed *a priori* and not tuned using validation or test outcomes.
+- **Evaluation**: Both the baseline rule and the ANN are evaluated on the exact same 4,894 held-out test rows and 4,857 validation rows.
+
+---
+
+### 7. Saved Comparison Results
+
+The following metrics are saved in `data/reports/step4_comparison.csv` and plotted in `results/step4_baseline_vs_ann.png`:
+
+#### Validation Split Comparison (4,857 rows)
+
+| Model | Accuracy | Precision | Recall | F1 Score | False Positives | False Negatives |
+|---|---:|---:|---:|---:|---:|---:|
+| **Threshold Baseline** | 0.7179 | **0.9242** | 0.5080 | 0.6556 | **107** | 1,263 |
+| **ANN Pipeline** | **0.8209** | 0.9008 | **0.7429** | **0.8143** | 210 | **660** |
+
+#### Held-Out Test Split Comparison (4,894 rows)
+
+| Model | Accuracy | Precision | Recall | F1 Score | False Positives | False Negatives |
+|---|---:|---:|---:|---:|---:|---:|
+| **Threshold Baseline** | 0.7278 | **0.9296** | 0.5279 | 0.6734 | **104** | 1,228 |
+| **ANN Pipeline** | **0.8277** | 0.8949 | **0.7659** | **0.8254** | 234 | **609** |
+
+#### Quantitative Interpretation
+1. **Accuracy & F1 Gains**: On the held-out test set, the ANN achieves an overall accuracy of **82.77%** (a **9.99 percentage point increase** over the 72.78% baseline) and an F1 score of **0.8254** (compared to 0.6734 for the baseline).
+2. **False Negative Reduction (Halving Missed Students)**: In an academic intervention system, false negatives (failing to identify a student who needs help) carry significant educational risk. The baseline misses **1,228** at-risk students on the test set, whereas the ANN misses only **609**—representing a **50.4% reduction in missed at-risk students**.
+3. **Multi-Modal Signals**: The ANN leverages virtual learning clicks and attendance/activity frequency alongside scores, enabling it to detect disengaging students whose assessment averages have not yet dropped below 50.
+
+---
+
+### 8. Results, Errors and Limitations
+
+#### Error Analysis
+- **False Positives (234 cases on test)**: The ANN flags 234 students who ultimately passed as being at risk. Review indicates these are often students with lower initial engagement who accelerated their study closer to final exams. For an intervention tool, a false positive results in a supportive check-in, which carries minimal harm compared to a missed failure.
+- **False Negatives (609 cases on test)**: Missed students often submitted high-scoring early assignments but experienced acute personal, health, or financial difficulties later in the semester after Day 90.
+
+#### Known Limitations
+1. **Temporal Horizon**: Indicators are truncated at Day 90. Acute life events occurring in the second half of the semester cannot be captured by early-warning features.
+2. **Institutional Specificity**: OULAD reflects United Kingdom distance-learning modalities. Transfer to traditional in-person universities requires local recalibration of engagement metrics.
+3. **No Automated Decisions**: The system cannot replace individual educator discernment.
+
+---
+
+### 9. Working UI and Testing
+
+#### Streamlit Web Application (`app.py`)
+- **Launch Command**: `python -m streamlit run app.py` (Local address: `http://localhost:8501`).
+- **Features**:
+  - *One-Click Sample Loading*: "Load one existing example" button populates verified validation records.
+  - *Input Forms*: Grouped cleanly into Demographics, Academic Scores, and Online Activity.
+  - *Live Prediction Card*: Visual badge (Red for At-Risk, Green for Steady), calibrated probability meter, concrete intervention plan, and data table.
+  - *Result Download*: "Download this result as CSV" button (`step5_prediction.csv`).
+  - *Architecture Expander*: Explains model pipeline structure and confirms no retraining occurs during inference.
+
+#### Automated Testing & Verification
+1. **Unit Testing (`test_product_predict.py`)**:
+   - `python -m unittest -v test_product_predict` runs 5 test suites:
+     - `test_normal`: Validates standard student record conversion.
+     - `test_assessment_boundaries`: Validates edge conditions at 0.0% and 100.0%.
+     - `test_invalid_assessment_scores`: Rejects negative scores, scores > 100%, non-finite numbers, and text.
+     - `test_negative_measurements`: Rejects negative clicks, attempts, credits, and active days.
+     - `test_missing_feature`: Rejects incomplete payloads.
+   - Status: **5/5 tests passed in 0.001s (OK)**.
+2. **CLI vs UI Parity (`src/compare_step6_predictions.py`)**:
+   - Compares UI export `data/reports/step6_ui_prediction.csv` with CLI reference `data/reports/step5_ui_reference_prediction.csv`.
+   - Result: `PASS: All twenty inputs, the predicted class and the label match.`
+
+---
+
+### 10. Limits and Conclusion
+
+The Student Performance and Academic Intervention System (SC03) successfully demonstrates that combining student demographics, early assessment scores, and virtual learning environment engagement through an Artificial Neural Network achieves superior screening performance compared to simple score thresholds. By reducing missed at-risk students by 50.4%, the system serves as an effective, ethical decision-support aid for educators.
+
+Future improvements include incorporating temporal clickstream time-series modeling (LSTM/GRU) and integrating natural language feedback from discussion forums.
+
+---
+
+### 11. Contributions and References
+
+#### Team NeuroNexus Contributions
+- **Devashmitha**:
+  - Formulated problem scope, data schema, and test cases (Step 1).
+  - Built data preprocessing pipeline with `GroupShuffleSplit` for zero-leakage student isolation (Step 2).
+  - Designed, trained, and evaluated the `MLPClassifier` neural pipeline and generated confusion matrix visualizations (Step 3).
+  - Implemented the baseline comparator and paired statistical evaluation (Step 4).
+  - Engineered the Streamlit application, validation module, unit tests, and screenshot evidence (Step 5).
+  - Executed all 10 testing procedures, parity checks, and failure recovery tests (Step 6).
+  - Prepared the comprehensive final report, 8-slide PowerPoint deck, and reproducibility instructions (Step 7).
+
+#### References
+1. Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). *Open University Learning Analytics Dataset*. Scientific Data, 4, 170171. https://doi.org/10.1038/sdata.2017.171
+2. Pedregosa, F., et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research, 12, 2825-2830.
+3. Streamlit Documentation: *State management, caching, and forms in Streamlit*. https://docs.streamlit.io
+4. Galgotias University Soft Computing Project Portal: *Steps 7 and 8 Final Report, Demo and Showcase Reference Guide*. https://galgotias-projects.github.io/Soft-Computing-Project-Selection/
