@@ -9,11 +9,11 @@
 - **Project Code**: SC03
 - **Project Title**: Student Performance and Academic Intervention System
 - **Team Name**: NeuroNexus
-- **Student Author**: Devashmitha (Admission / Registration details on portal)
+- **Team Leader**: NUKA DEVASHMITHA REDDY
 - **Course & Section**: Soft Computing Capstone Project (Section 32)
 - **Institution**: Galgotias University
 - **Faculty Guide**: Bipul Kumar Shahi
-- **Active Git Branch**: `step-7-final-documentation`
+- **Active Git Branch**: `step-8-final-demo` (and `step-7-final-documentation`)
 - **Public Repository**: [https://github.com/devashmitha1308/Academic-Intervention-System](https://github.com/devashmitha1308/Academic-Intervention-System)
 
 ---
@@ -232,14 +232,15 @@ Future improvements include incorporating temporal clickstream time-series model
 ### 11. Contributions and References
 
 #### Team NeuroNexus Contributions
-- **Devashmitha**:
+- **NUKA DEVASHMITHA REDDY (Team Leader)**:
   - Formulated problem scope, data schema, and test cases (Step 1).
-  - Built data preprocessing pipeline with `GroupShuffleSplit` for zero-leakage student isolation (Step 2).
+  - Built data preprocessing pipeline with `GroupShuffleSplit` for zero-leakage student isolation and pre-prediction submission cutoff checks (Step 2).
   - Designed, trained, and evaluated the `MLPClassifier` neural pipeline and generated confusion matrix visualizations (Step 3).
   - Implemented the baseline comparator and paired statistical evaluation (Step 4).
-  - Engineered the Streamlit application, validation module, unit tests, and screenshot evidence (Step 5).
+  - Engineered the Streamlit application, validation module, 8 unit tests, and screenshot evidence (Step 5).
   - Executed all 10 testing procedures, parity checks, and failure recovery tests (Step 6).
-  - Prepared the comprehensive final report, 8-slide PowerPoint deck, and reproducibility instructions (Step 7).
+  - Prepared the comprehensive final report (MD & PDF), 8-slide presentation deck, and reproducibility instructions (Step 7).
+  - Conducted final demonstration, recorded outcome logs, prepared project showcase, and completed project handover (Step 8).
 
 #### References
 1. Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). *Open University Learning Analytics Dataset*. Scientific Data, 4, 170171. https://doi.org/10.1038/sdata.2017.171

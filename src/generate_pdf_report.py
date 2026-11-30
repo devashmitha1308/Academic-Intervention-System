@@ -267,8 +267,8 @@ def generate_pdf():
             Paragraph("SC03 — Student Performance and Academic Intervention System", styles["MetaVal"]),
         ],
         [
-            Paragraph("<b>Team Name & Author:</b>", styles["MetaLabel"]),
-            Paragraph("Devashmitha (Team NeuroNexus), Section 32", styles["MetaVal"]),
+            Paragraph("<b>Team Name & Leader:</b>", styles["MetaLabel"]),
+            Paragraph("NUKA DEVASHMITHA REDDY (Team Leader, NeuroNexus), Section 32", styles["MetaVal"]),
         ],
         [
             Paragraph("<b>Institution & Course:</b>", styles["MetaLabel"]),
@@ -311,11 +311,11 @@ def generate_pdf():
         Paragraph(
             "This final report presents the implementation and empirical evaluation of project "
             "<b>SC03: Student Performance and Academic Intervention System</b>, developed by "
-            "<b>Devashmitha (Team NeuroNexus)</b> under the faculty guidance of <b>Bipul Kumar Shahi</b> "
+            "<b>NUKA DEVASHMITHA REDDY (Team Leader, NeuroNexus)</b> under the faculty guidance of <b>Bipul Kumar Shahi</b> "
             "at Galgotias University for Section 32. All code, datasets, unit tests, models, and presentation "
             "materials are maintained in the public GitHub repository at "
-            "<code>https://github.com/devashmitha1308/Academic-Intervention-System</code> under the active "
-            "branch <code>step-7-final-documentation</code>.",
+            "<code>https://github.com/devashmitha1308/Academic-Intervention-System</code> under active "
+            "branches <code>step-7-final-documentation</code> and <code>step-8-final-demo</code>.",
             styles["ReportBody"],
         )
     )
@@ -610,10 +610,11 @@ def generate_pdf():
     story.append(Paragraph("11. Contributions and References", styles["SectionHeader"]))
     story.append(
         Paragraph(
-            "<b>Team NeuroNexus Contributions (Devashmitha):</b> Designed problem scope and schema (Step 1); implemented zero-leakage "
+            "<b>Team NeuroNexus Contributions (NUKA DEVASHMITHA REDDY):</b> Designed problem scope and schema (Step 1); implemented zero-leakage "
             "<code>GroupShuffleSplit</code> and pre-prediction submission cutoff checks (Step 2); trained and evaluated MLPClassifier neural pipeline (Step 3); "
-            "engineered baseline comparator with paired testing (Step 4); built Streamlit UI, validators, unit tests, and screenshot evidence (Step 5); "
-            "executed 10 testing procedures and parity checks (Step 6); authored complete documentation, 8-slide presentation deck, and PDF report (Step 7). "
+            "engineered baseline comparator with paired testing (Step 4); built Streamlit UI, validators, 8 automated unit tests, and screenshot evidence (Step 5); "
+            "executed 10 testing procedures and parity checks (Step 6); authored complete documentation, 8-slide presentation deck, and PDF report (Step 7); "
+            "conducted final demonstration rehearsal, recorded outcome logs, prepared project showcase, and completed project handover (Step 8). "
             "Prepared for project presentation and viva on <b>6 December 2026</b>.<br/>"
             "<b>References:</b> (1) Kuzilek et al. (2017), Open University Learning Analytics Dataset, <i>Scientific Data</i>; "
             "(2) Pedregosa et al. (2011), Scikit-learn; (3) Streamlit Framework Docs; (4) Galgotias Soft Computing Capstone Guide.",

@@ -1,12 +1,12 @@
 # Academic Intervention System (SC03)
 
 **Soft Computing Capstone Project — Team NeuroNexus**  
-*Galgotias University | Faculty Guide: Bipul Kumar Shahi*
+*Team Leader: NUKA DEVASHMITHA REDDY | Faculty Guide: Bipul Kumar Shahi | Galgotias University (Section 32)*
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)
 [![Framework](https://img.shields.io/badge/Interface-Streamlit-red.svg)](https://streamlit.io/)
 [![Scikit-Learn](https://img.shields.io/badge/Model-Scikit--Learn%20ANN-orange.svg)](https://scikit-learn.org/)
-[![Status](https://img.shields.io/badge/Status-Step%207%20Complete-green.svg)]()
+[![Status](https://img.shields.io/badge/Status-Steps%207%20%26%208%20Complete-green.svg)]()
 
 ---
 
@@ -64,7 +64,9 @@ python src/audit_student_split.py
 |---|---|---|
 | **Final Project Report (PDF)** | [`report/final_report.pdf`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/report/final_report.pdf) | Official printable publication-quality final report with Galgotias University branding. |
 | **Final Project Report (Markdown)** | [`report/final_report.md`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/report/final_report.md) | Complete final capstone report detailing problem, data, methodology, comparison, and limitations. |
-| **Presentation Deck (8 Slides)** | [`presentation/project_presentation.pptx`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/presentation/project_presentation.pptx) | Official 8-slide presentation with Galgotias University branding and live demo sequence. |
+| **Presentation Deck (16:9 PDF)** | [`presentation/project_presentation.pdf`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/presentation/project_presentation.pdf) | Official 8-slide presentation PDF ready for browser presentation with Galgotias branding. |
+| **Presentation Deck (PPTX)** | [`presentation/project_presentation.pptx`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/presentation/project_presentation.pptx) | PowerPoint source deck with Galgotias branding and demo sequence. |
+| **Step 8 Demonstration Record** | [`docs/STEP-8.md`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/docs/STEP-8.md) | Final live demonstration records, handover checklist, and LinkedIn post verification. |
 | **Step 7 Milestone Record** | [`docs/STEP-7.md`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/docs/STEP-7.md) | Technical review action list, demonstration rehearsal observations, and environment log. |
 | **Working Application** | [`app.py`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/app.py) | Streamlit interactive decision-support application. |
 | **Saved Model Pipeline** | [`models/ann_model.pkl`](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/models/ann_model.pkl) | Fitted preprocessing transformers and neural network classifier. |
