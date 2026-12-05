@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from src.product_predict import FEATURES, ROOT, load_model, predict_one
+from src.product_predict import FEATURES, INTEGER_FEATURES, ROOT, load_model, predict_one
 
 st.set_page_config(
     page_title="SC03 Academic Intervention System - Product V1",
@@ -35,16 +35,16 @@ LABELS = {
     "imd_band": "Index of Multiple Deprivation Band (e.g., 30-40%, 70-80%)",
     "age_band": "Age Band (e.g., 0-35, 35-55, 55<=)",
     "num_of_prev_attempts": "Number of Previous Course Attempts (integer >= 0)",
-    "studied_credits": "Total Studied Credits (e.g., 60, 120)",
+    "studied_credits": "Total Studied Credits (integer >= 0, e.g., 60, 120)",
     "disability": "Disability Declared (Y / N)",
     "assessment_average": "Assessment Average Score (0-100 %)",
     "assessment_count": "Number of Assessments Submitted (integer >= 0)",
     "assessment_max": "Maximum Assessment Score (0-100 %)",
     "assessment_min": "Minimum Assessment Score (0-100 %)",
     "assessment_weighted_average": "Weighted Assessment Score (0-100 %)",
-    "total_clicks": "VLE Virtual Learning Environment Total Clicks (>= 0)",
+    "total_clicks": "VLE Virtual Learning Environment Total Clicks (integer >= 0)",
     "average_clicks": "Average Clicks per Activity (>= 0)",
-    "maximum_clicks": "Maximum Clicks on a Single Activity (>= 0)",
+    "maximum_clicks": "Maximum Clicks on a Single Activity (integer >= 0)",
     "active_days": "Active Online Learning Days (integer >= 0)",
     "unique_resources": "Unique Course Resources Accessed (integer >= 0)",
 }
@@ -67,7 +67,11 @@ if st.button("Load one existing example"):
     try:
         example = pd.read_csv(ROOT / "data" / "processed" / "validation.csv", nrows=1)
         for name in FEATURES:
-            st.session_state[name] = str(example.iloc[0][name])
+            val = example.iloc[0][name]
+            if name in INTEGER_FEATURES:
+                st.session_state[name] = str(int(float(val)))
+            else:
+                st.session_state[name] = str(val)
         st.success("Loaded validation sample into form fields successfully.")
     except Exception as error:
         st.error(f"Example could not be loaded: {error}")
@@ -129,7 +133,8 @@ with st.expander("How this demonstration works"):
     )
     st.write(
         "2. Inputs are strictly validated to check for non-blank fields, numeric datatypes, "
-        "percentage bounds (0-100%), and non-negative counts."
+        "percentage bounds (0-100%), whole integers for count/credit fields (rejecting fractions), "
+        "and non-negative measurements."
     )
     st.write(
         "3. Validated features are fed directly into the saved Step 3 scikit-learn pipeline "

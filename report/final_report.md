@@ -155,26 +155,32 @@ $$\text{Prediction} = \begin{cases} 1 \quad (\text{Higher Risk}), & \text{if } \
 
 ### 7. Saved Comparison Results
 
-The following metrics are saved in `data/reports/step4_comparison.csv` and plotted in `results/step4_baseline_vs_ann.png`:
+The following metrics are saved in `data/reports/step4_comparison.csv`, `data/reports/step4_extended_model_comparison.csv`, and `data/reports/step4_module_subgroup_comparison.csv`, and plotted in `results/step4_baseline_vs_ann.png`:
 
 #### Validation Split Comparison (4,857 rows)
 
 | Model | Accuracy | Precision | Recall | F1 Score | False Positives | False Negatives |
 |---|---:|---:|---:|---:|---:|---:|
-| **Threshold Baseline** | 0.7186 | **0.9237** | 0.5095 | 0.6568 | **108** | 1,259 |
-| **ANN Pipeline** | **0.8229** | 0.8853 | **0.7639** | **0.8202** | 254 | **606** |
+| **Threshold Baseline (<= 50%)** | 0.7186 | **0.9237** | 0.5095 | 0.6568 | **108** | 1,259 |
+| **Majority Dummy Baseline** | 0.5285 | 0.5285 | **1.0000** | 0.6915 | 2,290 | **0** |
+| **Decision Tree (max_depth=4)** | 0.7766 | 0.8788 | 0.6697 | 0.7601 | 237 | 848 |
+| **Logistic Regression** | 0.8112 | 0.8631 | 0.7639 | 0.8105 | 311 | 606 |
+| **ANN Pipeline (MLP 64, 32)** | **0.8229** | 0.8853 | 0.7639 | **0.8202** | 254 | 606 |
 
 #### Held-Out Test Split Comparison (4,894 rows)
 
 | Model | Accuracy | Precision | Recall | F1 Score | False Positives | False Negatives |
 |---|---:|---:|---:|---:|---:|---:|
-| **Threshold Baseline** | 0.7274 | **0.9295** | 0.5271 | 0.6727 | **104** | 1,230 |
-| **ANN Pipeline** | **0.8282** | 0.8823 | **0.7809** | **0.8285** | 271 | **570** |
+| **Threshold Baseline (<= 50%)** | 0.7274 | **0.9295** | 0.5271 | 0.6727 | **104** | 1,230 |
+| **Majority Dummy Baseline** | 0.5315 | 0.5315 | **1.0000** | 0.6941 | 2,293 | **0** |
+| **Decision Tree (max_depth=4)** | 0.7912 | 0.8961 | 0.6867 | 0.7775 | 207 | 815 |
+| **Logistic Regression** | 0.8200 | 0.8632 | 0.7859 | 0.8227 | 324 | 557 |
+| **ANN Pipeline (MLP 64, 32)** | **0.8282** | 0.8823 | 0.7809 | **0.8285** | 271 | 570 |
 
 #### Quantitative Interpretation
-1. **Accuracy & F1 Gains**: On the held-out test set, the ANN achieves an overall accuracy of **82.82%** (a **10.08 percentage point increase** over the 72.74% baseline) and an F1 score of **0.8285** (compared to 0.6727 for the baseline).
-2. **False Negative Reduction (Halving Missed Students)**: In an academic intervention system, false negatives (failing to identify a student who needs help) carry significant educational risk. The baseline misses **1,230** at-risk students on the test set, whereas the ANN misses only **570**—representing a **53.66% reduction in missed at-risk students**.
-3. **Multi-Modal Signals**: The ANN leverages virtual learning clicks and attendance/activity frequency alongside scores, enabling it to detect disengaging students whose assessment averages have not yet dropped below 50.
+1. **Superiority Across Five Benchmarks**: On the held-out test set, the ANN achieves the highest overall accuracy (**82.82%**) and highest F1 score (**0.8285**) among all five benchmarked methods, outperforming Logistic Regression (+0.82% accuracy with 53 fewer false alarms), shallow Decision Tree (+3.70% accuracy, +5.10% F1), Majority Dummy (+29.67% accuracy), and the 50% Threshold Baseline (+10.08% accuracy).
+2. **Module-Level Subgroup Generalization**: Evaluated across all 7 independent course modules (`AAA`–`GGG`), the ANN achieves higher F1 score than the threshold baseline in 6 of 7 cohorts (`AAA`, `BBB`, `CCC`, `DDD`, `EEE`, `FFF`).
+3. **False Negative Reduction (Halving Missed Students)**: The threshold baseline misses **1,230** at-risk students on the test set, whereas the ANN misses only **570**—representing a **53.66% reduction in missed at-risk students**.
 
 ---
 
@@ -204,20 +210,21 @@ The following metrics are saved in `data/reports/step4_comparison.csv` and plott
 
 #### Automated Testing & Verification
 1. **Unit Testing (`test_product_predict.py`)**:
-   - `python -m unittest -v test_product_predict` executes 8 comprehensive automated unit test suites:
-     - `test_normal`: Validates standard student record conversion.
+   - `python -m unittest -v test_product_predict` executes 10 comprehensive automated unit test suites:
+     - `test_normal`: Validates standard student record conversion and integer types.
      - `test_assessment_boundaries`: Validates edge conditions at 0.0% and 100.0%.
      - `test_invalid_assessment_scores`: Rejects negative scores, scores > 100%, non-finite numbers, and text.
      - `test_negative_measurements`: Rejects negative clicks, attempts, credits, and active days.
+     - `test_fractional_integer_fields_rejected`: Rejects fractional decimal values on all 7 whole-number count/credit fields while allowing continuous averages.
      - `test_missing_feature`: Rejects incomplete payloads.
      - `test_end_to_end_inference`: Validates full model inference returning valid probability, classes, and advice.
      - `test_disengaged_high_risk_prediction`: Verifies that a severely disengaged student profile triggers high-risk alerts.
      - `test_unknown_categorical_resilience`: Verifies robust handling of unseen categorical categories.
-   - Status: **8/8 tests passed (OK in ~3.8s)**.
-2. **CLI vs UI Parity (`src/compare_step6_predictions.py`)**:
-   - Compares UI export `data/reports/step6_ui_prediction.csv` with CLI reference `data/reports/step5_ui_reference_prediction.csv`.
-   - Sample Student STU-6516 (`AAA`, `2013J`, score 76.5%, clicks 587) yields: Class 0 (Lower Risk), Probability 6.21%.
-   - Result: `PASS: All twenty inputs, the predicted class and the label match.`
+     - `test_comparison_checker_rejects_empty_and_malformed`: Verifies that `compare_step6_predictions.py` rejects empty, malformed, and mismatched CSV files.
+   - Status: **10/10 tests passed (OK)**.
+2. **Widened Independent UI vs CLI Parity (`src/compare_step6_predictions.py`, `src/compare_independent_cases.py`)**:
+   - Compares UI export `data/reports/step6_ui_prediction.csv` with CLI reference `data/reports/step5_ui_reference_prediction.csv`: Sample Student STU-6516 (`AAA`, `2013J`, score 76.5%, clicks 587) yields Class 0 (Lower Risk), Probability 6.21% (`PASS`).
+   - Evaluates **14 independent student scenarios** across all 7 modules (`AAA`–`GGG`), zero-activity cases, and boundaries (`data/reports/step8_independent_comparison.csv`): **14/14 PASS** across direct sklearn pipeline inference and UI string-formatted CSV round-trip.
 
 ---
 
@@ -237,10 +244,10 @@ Future improvements include incorporating temporal clickstream time-series model
   - Built data preprocessing pipeline with `GroupShuffleSplit` for zero-leakage student isolation and pre-prediction submission cutoff checks (Step 2).
   - Designed, trained, and evaluated the `MLPClassifier` neural pipeline and generated confusion matrix visualizations (Step 3).
   - Implemented the baseline comparator and paired statistical evaluation (Step 4).
-  - Engineered the Streamlit application, validation module, 8 unit tests, and screenshot evidence (Step 5).
-  - Executed all 10 testing procedures, parity checks, and failure recovery tests (Step 6).
+  - Engineered the Streamlit application, validation module (including integer/fractional input enforcement), 10 unit tests, and screenshot evidence (Step 5).
+  - Executed all 10 testing procedures, 14-case independent parity checks, and failure recovery tests (Step 6).
   - Prepared the comprehensive final report (MD & PDF), 8-slide presentation deck, and reproducibility instructions (Step 7).
-  - Conducted final demonstration, recorded outcome logs, prepared project showcase, and completed project handover (Step 8).
+  - Conducted final demonstration, widened 5-model and 7-module benchmark comparisons, recorded outcome logs, prepared LinkedIn project showcase, and completed project handover for the 6 December 2026 viva (Step 8).
 
 #### References
 1. Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). *Open University Learning Analytics Dataset*. Scientific Data, 4, 170171. https://doi.org/10.1038/sdata.2017.171

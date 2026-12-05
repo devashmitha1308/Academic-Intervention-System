@@ -1,13 +1,17 @@
-=== STEP 7 VERIFICATION RUN ===
-Timestamp: 2026-11-29 10:44:35.057865
+=== FINAL VIVA VERIFICATION RUN ===
+Timestamp: 2026-12-05 16:45:16.327562
 
 --- 1. AUTOMATED UNIT TESTS (test_product_predict.py) ---
 test_assessment_boundaries (test_product_predict.ValidationTests.test_assessment_boundaries)
 Verify boundary inputs at exactly 0% and 100% for academic scores. ... ok
+test_comparison_checker_rejects_empty_and_malformed (test_product_predict.ValidationTests.test_comparison_checker_rejects_empty_and_malformed)
+Verify that compare_step6_predictions rejects empty, malformed, and mismatched CSVs. ... ok
 test_disengaged_high_risk_prediction (test_product_predict.ValidationTests.test_disengaged_high_risk_prediction)
 Verify that a severely disengaged student profile triggers high-risk recommendation. ... ok
 test_end_to_end_inference (test_product_predict.ValidationTests.test_end_to_end_inference)
 Verify that load_model and predict_one return complete decision-support payload. ... ok
+test_fractional_integer_fields_rejected (test_product_predict.ValidationTests.test_fractional_integer_fields_rejected)
+Verify rejection of fractional values on count and credit integer fields. ... ok
 test_invalid_assessment_scores (test_product_predict.ValidationTests.test_invalid_assessment_scores)
 Verify rejection of out-of-range, blank, non-numeric, and non-finite scores. ... ok
 test_missing_feature (test_product_predict.ValidationTests.test_missing_feature)
@@ -20,16 +24,37 @@ test_unknown_categorical_resilience (test_product_predict.ValidationTests.test_u
 Verify that unseen categorical values do not crash model inference. ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 4.604s
+Ran 10 tests in 8.070s
 
 OK
 
 
 --- 2. CLI VS UI PREDICTION PARITY (compare_step6_predictions.py) ---
-PASS: All twenty inputs, the predicted class and the label match.
-Class 0 - Lower Risk (Standard Academic Progress)
+PASS: All twenty inputs, the predicted class, risk probability, and the label match.
+Class 0 - Lower Risk (Standard Academic Progress) (prob=0.0621)
 
---- 3. STUDENT SPLIT AUDIT (audit_student_split.py) ---
+--- 3. WIDENED 14-CASE INDEPENDENT VERIFICATION (compare_independent_cases.py) ---
+Independent Multi-Case Comparison (14 scenarios):
+               case_id code_module  assessment_average  direct_pipeline_class  app_csv_class  direct_pipeline_prob  app_csv_prob status
+    val_row0_reference         AAA               76.50                      0              0                0.0621        0.0621   PASS
+         val_high_risk         AAA               64.00                      1              1                0.6669        0.6669   PASS
+       test_module_AAA         AAA               81.50                      0              0                0.0795        0.0795   PASS
+       test_module_BBB         BBB               71.25                      0              0                0.1878        0.1878   PASS
+       test_module_CCC         CCC                0.00                      1              1                0.9981        0.9981   PASS
+       test_module_DDD         DDD               77.83                      0              0                0.2810        0.2810   PASS
+       test_module_EEE         EEE               92.00                      1              1                0.7972        0.7972   PASS
+       test_module_FFF         FFF               74.00                      1              1                0.6288        0.6288   PASS
+       test_module_GGG         GGG               78.00                      0              0                0.1779        0.1779   PASS
+  test_zero_engagement         AAA                0.00                      1              1                0.9923        0.9923   PASS
+ test_zero_assessments         AAA                0.00                      1              1                0.9901        0.9901   PASS
+   test_high_performer         BBB              100.00                      1              1                0.9866        0.9866   PASS
+ boundary_all_scores_0         AAA                0.00                      1              1                0.8937        0.8937   PASS
+boundary_avg_score_100         AAA              100.00                      0              0                0.0419        0.0419   PASS
+
+Saved to: C:\Users\devas\Downloads\Academic-Intervention-System-main\Academic-Intervention-System-main\data\reports\step8_independent_comparison.csv
+PASS: All 14 independent scenarios matched 100% across direct pipeline, app CSV export, and saved predictions.
+
+--- 4. STUDENT SPLIT AUDIT (audit_student_split.py) ---
 ======================================================================
 NEURONEXUS DATASET SPLIT & STUDENT OVERLAP AUDIT REPORT
 ======================================================================
@@ -50,3 +75,45 @@ Student ID Overlap Check:
 ----------------------------------------------------------------------
 Report saved to: C:\Users\devas\Downloads\Academic-Intervention-System-main\Academic-Intervention-System-main\data\reports\student_split_audit.json
 ======================================================================
+
+--- 5. WIDENED 5-MODEL & 7-MODULE BENCHMARK (compare_baseline.py) ---
+Baseline rule: assessment_average <= 50.0
+Threshold was fixed before validation/test evaluation.
+
+===== VALIDATION =====
+     Split               Model  Accuracy  Precision  Recall  F1 Score  False Positives  False Negatives
+validation  Threshold Baseline    0.7186     0.9237  0.5095    0.6568              108             1259
+validation      Majority Dummy    0.5285     0.5285  1.0000    0.6915             2290                0
+validation Decision Tree (d=4)    0.7766     0.8788  0.6697    0.7601              237              848
+validation Logistic Regression    0.8112     0.8631  0.7639    0.8105              311              606
+validation                 ANN    0.8229     0.8853  0.7639    0.8202              254              606
+
+Baseline confusion matrix:
+[[2182  108]
+ [1259 1308]]
+
+===== TEST =====
+Split               Model  Accuracy  Precision  Recall  F1 Score  False Positives  False Negatives
+ test  Threshold Baseline    0.7274     0.9295  0.5271    0.6727              104             1230
+ test      Majority Dummy    0.5315     0.5315  1.0000    0.6941             2293                0
+ test Decision Tree (d=4)    0.7912     0.8961  0.6867    0.7775              207              815
+ test Logistic Regression    0.8200     0.8632  0.7859    0.8227              324              557
+ test                 ANN    0.8282     0.8823  0.7809    0.8285              271              570
+
+Baseline confusion matrix:
+[[2189  104]
+ [1230 1371]]
+
+===== TEST SUBGROUP SUMMARY (ANN vs THRESHOLD BASELINE) ===
+Module  Rows  Accuracy_ANN  F1_Score_ANN  False_Negatives_ANN  Accuracy_Baseline  F1_Score_Baseline  False_Negatives_Baseline
+   AAA   119        0.7815        0.4583                   17             0.7983             0.4000                        20
+   BBB  1131        0.8019        0.7871                  173             0.6914             0.6353                       283
+   CCC   662        0.8459        0.8756                   58             0.7568             0.7643                       156
+   DDD   943        0.8388        0.8538                   90             0.7222             0.6781                       258
+   EEE   451        0.8625        0.8418                   49             0.7916             0.7202                        93
+   FFF  1204        0.8430        0.8536                  110             0.7043             0.6345                       352
+   GGG   384        0.7760        0.6692                   73             0.7708             0.6765                        68
+
+Step 4 widened comparison completed.
+Reports saved in: C:\Users\devas\Downloads\Academic-Intervention-System-main\Academic-Intervention-System-main\data\reports
+Graph saved in: C:\Users\devas\Downloads\Academic-Intervention-System-main\Academic-Intervention-System-main\results\step4_baseline_vs_ann.png

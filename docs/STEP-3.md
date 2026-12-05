@@ -31,8 +31,8 @@ An ANN classifier was implemented using an end-to-end scikit-learn `Pipeline` co
 
 | Split | Accuracy | Precision | Recall | F1 Score |
 |---|---:|---:|---:|---:|
-| Validation | 0.8209 | 0.9008 | 0.7429 | 0.8143 |
-| Test | 0.8277 | 0.8949 | 0.7659 | 0.8254 |
+| Validation | 0.8229 | 0.8853 | 0.7639 | 0.8202 |
+| Test | 0.8282 | 0.8823 | 0.7809 | 0.8285 |
 
 ## Generated Outputs
 

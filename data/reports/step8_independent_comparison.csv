@@ -1,0 +1,15 @@
+case_id,source_split,row_index,id_student,code_module,assessment_average,total_clicks,direct_pipeline_class,app_csv_class,saved_step3_class,direct_pipeline_prob,app_csv_prob,status
+val_row0_reference,validation,0,114999,AAA,76.5,587,0,0,0,0.0621,0.0621,PASS
+val_high_risk,validation,1,132976,AAA,64.0,113,1,1,1,0.6669,0.6669,PASS
+test_module_AAA,test,0,11391,AAA,81.5,489,0,0,0,0.0795,0.0795,PASS
+test_module_BBB,test,119,29144,BBB,71.25,916,0,0,0,0.1878,0.1878,PASS
+test_module_CCC,test,1250,40333,CCC,0.0,135,1,1,1,0.9981,0.9981,PASS
+test_module_DDD,test,1912,43284,DDD,77.83,453,0,0,0,0.281,0.281,PASS
+test_module_EEE,test,2855,140518,EEE,92.0,297,1,1,1,0.7972,0.7972,PASS
+test_module_FFF,test,3306,68208,FFF,74.0,2747,1,1,1,0.6288,0.6288,PASS
+test_module_GGG,test,4510,60405,GGG,78.0,162,0,0,0,0.1779,0.1779,PASS
+test_zero_engagement,test,52,1763015,AAA,0.0,0,1,1,1,0.9923,0.9923,PASS
+test_zero_assessments,test,1,30268,AAA,0.0,179,1,1,1,0.9901,0.9901,PASS
+test_high_performer,test,122,126411,BBB,100.0,25,1,1,1,0.9866,0.9866,PASS
+boundary_all_scores_0,synthetic_boundary,-1,114999,AAA,0.0,587,1,1,,0.8937,0.8937,PASS
+boundary_avg_score_100,synthetic_boundary,-1,114999,AAA,100.0,587,0,0,,0.0419,0.0419,PASS

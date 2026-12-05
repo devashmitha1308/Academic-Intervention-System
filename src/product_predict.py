@@ -51,16 +51,21 @@ PERCENTAGE_FEATURES = {
     "assessment_weighted_average",
 }
 
-NON_NEGATIVE_NUMERICAL_FEATURES = {
+INTEGER_FEATURES = {
     "num_of_prev_attempts",
     "studied_credits",
     "assessment_count",
     "total_clicks",
-    "average_clicks",
     "maximum_clicks",
     "active_days",
     "unique_resources",
 }
+
+NON_NEGATIVE_FLOAT_FEATURES = {
+    "average_clicks",
+}
+
+NON_NEGATIVE_NUMERICAL_FEATURES = INTEGER_FEATURES | NON_NEGATIVE_FLOAT_FEATURES
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "ann_model.pkl"
@@ -68,7 +73,7 @@ META_PATH = ROOT / "models" / "ann_model_metadata.json"
 
 
 def validate_inputs(values):
-    """Validate student academic indicators and reject invalid inputs."""
+    """Validate student academic indicators and reject invalid or fractional count inputs."""
     clean = {}
     for name in FEATURES:
         if name not in values:
@@ -80,6 +85,8 @@ def validate_inputs(values):
         if name in CATEGORICAL_FEATURES:
             clean[name] = str(raw).strip()
         else:
+            if isinstance(raw, bool):
+                raise ValueError(f"{name}: enter a number.")
             try:
                 number = float(raw)
             except (ValueError, TypeError) as error:
@@ -94,7 +101,14 @@ def validate_inputs(values):
             if (name in NON_NEGATIVE_NUMERICAL_FEATURES or name in PERCENTAGE_FEATURES) and number < 0:
                 raise ValueError(f"{name}: negative values are invalid.")
 
-            clean[name] = number
+            if name in INTEGER_FEATURES:
+                if not number.is_integer():
+                    raise ValueError(
+                        f"{name}: enter a whole number (fractional values are not allowed)."
+                    )
+                clean[name] = int(number)
+            else:
+                clean[name] = number
 
     return clean
 

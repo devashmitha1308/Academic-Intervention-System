@@ -169,16 +169,16 @@ def build_presentation():
     r2.text = "SC03 — Student Performance and Academic Intervention System"
     r2.font.color.rgb = DARK_GRAY
 
-    add_meta_line(tf_card1, "Team & Student Author", "Devashmitha (Team NeuroNexus), Section 32")
+    add_meta_line(tf_card1, "Team & Leader", "NUKA DEVASHMITHA REDDY (Team NeuroNexus), Section 32")
     add_meta_line(tf_card1, "Institution & Department", "Galgotias University — Soft Computing Capstone Project")
     add_meta_line(tf_card1, "Faculty Guide", "Bipul Kumar Shahi")
-    add_meta_line(tf_card1, "Repository & Verification", "github.com/devashmitha1308/Academic-Intervention-System (step-7-final-documentation)")
+    add_meta_line(tf_card1, "Repository & Branch", "github.com/devashmitha1308/Academic-Intervention-System (step-8-final-demo)")
 
     # Bottom notice
     bot_box = s1.shapes.add_textbox(666750, 5600000, 10858500, 500000)
     tf_bot = bot_box.text_frame
     p_bot = tf_bot.paragraphs[0]
-    p_bot.text = "Step 7 Final Project Presentation | Galgotias University Soft Computing Capstone (Section 32)"
+    p_bot.text = "Final Project Presentation & Viva (6 December 2026, 10:15 AM IST) | Galgotias University (Section 32)"
     p_bot.font.name = "Arial"
     p_bot.font.size = Pt(12)
     p_bot.font.color.rgb = SLATE
@@ -316,8 +316,8 @@ def build_presentation():
     gap_y = 180000
 
     steps = [
-        ("Step 1: Input Validation & Schema Enforcement",
-         "Validate 20 features against data types and physical boundaries (e.g., scores strictly within [0.0, 100.0]%, non-negative clicks and active days). Inline errors block invalid submissions before inference."),
+        ("Step 1: Input Validation & Fractional Guard",
+         "Validate 20 features for non-blank entries, percentage bounds [0.0, 100.0]%, non-negative metrics, and strict whole-integer enforcement on all 7 count/credit fields (rejects fractions like 1.5)."),
         ("Step 2: Zero-Leakage Pipeline Transformation",
          "Feed verified raw inputs into fitted ColumnTransformer. Imputes missing attributes using training medians/modes and standardizes numeric indicators using training scales."),
         ("Step 3: Multi-Layer Perceptron Neural Network (ANN)",
@@ -391,13 +391,13 @@ def build_presentation():
     t5.columns[2].width = 2600000
     t5.columns[3].width = 2858500
 
-    h5 = ["Evaluation Metric", "Threshold Baseline (Pass Mark <= 50%)", "ANN Pipeline (MLP 64, 32)", "Performance Gain / Impact"]
+    h5 = ["Model (Held-Out Test: 4,894 rows)", "Accuracy", "Precision / Recall", "F1 Score & Missed Students"]
     rows5 = [
-        ["Accuracy", "72.74% (3,560 / 4,894)", "82.82% (4,053 / 4,894)", "+10.08% overall accuracy gain"],
-        ["Precision (Class 1)", "92.95% (1,371 / 1,475)", "88.23% (2,031 / 2,302)", "High-confidence intervention alerts"],
-        ["Recall (Class 1)", "52.71% (1,371 / 2,601)", "78.09% (2,031 / 2,601)", "+25.38% gain in at-risk detection"],
-        ["F1-Score (Class 1)", "0.6727", "0.8285", "+0.1558 improvement in harmonic balance"],
-        ["False Negatives (Missed)", "1,230 missed students", "570 missed students", "53.66% reduction in missed at-risk students!"]
+        ["Threshold Baseline (Score <= 50%)", "72.74%", "92.95% / 52.71%", "0.6727 | 1,230 missed (FN)"],
+        ["Majority-Class Dummy Baseline", "53.15%", "53.15% / 100.00%", "0.6941 | 2,293 false alarms"],
+        ["Decision Tree Baseline (d=4)", "79.12%", "89.61% / 68.67%", "0.7775 | 815 missed (FN)"],
+        ["Logistic Regression (Linear)", "82.00%", "86.32% / 78.59%", "0.8227 | 557 FN (324 FP)"],
+        ["ANN Pipeline (MLP 64, 32)", "82.82% (#1)", "88.23% / 78.09%", "0.8285 (#1) | 570 FN (-53.66%)"]
     ]
 
     for c_idx, h in enumerate(h5):
@@ -429,14 +429,14 @@ def build_presentation():
                     p.font.color.rgb = GREEN
 
     # Bottom explanatory cards
-    add_card(s5, left1, 4600000, 5250000, 1550000, "Identical Test Split Rigor", [
-        ("Sample Rigor", "Both models evaluated on the identical 4,894 held-out test rows (4,318 unseen students)."),
-        ("Baseline Rule", "Heuristic threshold: flags student as at-risk if assessment_average <= 50.0% (standard university pass cutoff).")
+    add_card(s5, left1, 4600000, 5250000, 1550000, "Widened 5-Model & 7-Module Rigor", [
+        ("Identical Test Rows", "All 5 methods evaluated on identical 4,894 held-out test rows (4,318 unseen students, 0% overlap)."),
+        ("Module Subgroups", "ANN beats Threshold Baseline F1 across 6 of 7 independent course modules (AAA through FFF).")
     ])
 
     add_card(s5, left2, 4600000, 5250000, 1550000, "Key Quantitative Takeaway", [
-        ("Halving Missed Students", "ANN cuts false negatives from 1,230 to 570—a 53.66% reduction in students slipping through without support."),
-        ("Multi-Modal Engagement", "ANN detects early disengagement from VLE activity drops before grades collapse below 50%.")
+        ("Highest Accuracy & F1", "ANN outperforms Logistic Regression (+0.82% acc, 53 fewer false alarms), Decision Tree, and Threshold rule."),
+        ("53.66% Fewer Missed Students", "ANN cuts false negatives from 1,230 to 570 using combined grades + VLE engagement.")
     ])
 
     # ==========================================
@@ -496,11 +496,11 @@ def build_presentation():
     left_r7 = left1 + img_w + 358500
 
     add_card(s7, left_r7, img_top, card_w7, card_h7, "Rigorous Rehearsal & Testing Evidence", [
-        ("Normal Case (Row 0)", "Loaded STU-6516 (Module AAA, 2013J, score 76.5%, clicks 587) -> Class 0 (Lower Risk), prob 6.21%, standard monitoring advice."),
-        ("Boundary Case (Score 0%)", "Loaded score = 0.0% -> Correctly evaluated as Class 1 (Higher Risk), prob 98.43%, triggers urgent mentor outreach."),
-        ("Invalid Input Rejection", "Tested score = 105.0% -> Inline red validation banner caught out-of-range value; prediction cleanly withheld without server crash."),
-        ("Automated Unit Tests", "python -m unittest -v test_product_predict -> 8/8 unit tests passed (OK in ~4.6s)."),
-        ("CLI vs UI Prediction Parity", "python src/compare_step6_predictions.py -> PASS: All 20 inputs, predicted class, and label match identically.")
+        ("Normal Case (Row 0)", "STU-6516 (AAA, 2013J, score 76.5%, clicks 587) -> Class 0 (Lower Risk), prob 6.21%."),
+        ("Boundary Cases", "All 4 assessment scores = 0.0% -> Class 1, prob 89.37%; assessment_average = 100.0% -> Class 0, prob 4.19%."),
+        ("Invalid & Fractional Guard", "Score = 105.0% -> range error; count = 1.5 -> whole-number error; prediction safely withheld."),
+        ("Automated Unit Tests", "python -m unittest -v test_product_predict -> 10/10 unit tests passed (OK)."),
+        ("Widened Independent Check", "14/14 independent validation/test/boundary cases & malformed-CSV checks PASS (step8_independent_comparison.csv).")
     ])
 
     # Bottom sequence banner
@@ -516,14 +516,14 @@ def build_presentation():
     tf_seq.margin_top = Inches(0.1)
 
     p_s1 = tf_seq.paragraphs[0]
-    p_s1.text = "Live Demonstration Sequence for Section 32 Presentation:"
+    p_s1.text = "Live Demonstration Sequence for 6 December Viva:"
     p_s1.font.name = "Arial"
     p_s1.font.size = Pt(13)
     p_s1.font.bold = True
     p_s1.font.color.rgb = SAPPHIRE
 
     p_s2 = tf_seq.add_paragraph()
-    p_s2.text = "1. Launch app -> 2. Click 'Load one existing example' -> 3. Run prediction -> 4. Review probability & supportive advice -> 5. Download 'step5_prediction.csv' -> 6. Demonstrate boundary rejection (score = 105%)."
+    p_s2.text = "1. Load existing example -> 2. Predict (Class 0, 6.21%) -> 3. Export CSV -> 4. Reject invalid score (105%) & fractional count (1.5)."
     p_s2.font.name = "Arial"
     p_s2.font.size = Pt(11)
     p_s2.font.color.rgb = DARK_GRAY
@@ -535,40 +535,35 @@ def build_presentation():
     add_header(s8, "Conclusion, contributions and next work", 8)
 
     add_card(s8, left1, top1, card_w, card_h, "1. Key Findings & Project Impact", [
-        ("Performance Superiority", "The ANN achieves 82.82% test accuracy and 78.09% recall, substantially outperforming the 72.74% baseline."),
-        ("53.7% Fewer Missed Students", "Cuts false negatives from 1,230 to 570, ensuring early intervention reaches at-risk learners."),
-        ("Multi-Modal Advantage", "Proves that combining clickstream engagement with grades detects disengagement weeks before exam failure.")
+        ("Performance Superiority", "The ANN achieves 82.82% test accuracy and 0.8285 F1, ranking #1 across all 5 tested models."),
+        ("53.66% Fewer Missed Students", "Cuts false negatives from 1,230 to 570, ensuring early intervention reaches at-risk learners."),
+        ("Multi-Modal Advantage", "Combines clickstream engagement with grades to detect disengagement before exam failure.")
     ])
 
     add_card(s8, left2, top1, card_w, card_h, "2. Individual Contributions (NeuroNexus)", [
-        ("Devashmitha (Lead)", "Data isolation with GroupShuffleSplit (zero leakage across 28,785 students) & pre-prediction cutoff check."),
-        ("Modeling & Baseline", "Trained MLPClassifier neural pipeline; engineered 50%-cutoff comparator with paired evaluation."),
-        ("Product & Quality", "Developed Streamlit interactive UI, input validator, 8 automated unit tests, and CLI-UI parity checks."),
-        ("Viva Readiness", "Prepared for project presentation & viva on 6 December 2026 (Galgotias University, Section 32).")
+        ("NUKA DEVASHMITHA REDDY (Lead)", "GroupShuffleSplit data isolation (0% overlap) & pre-prediction submission cutoff checks."),
+        ("Widened Modeling", "Trained ANN MLPClassifier; benchmarked 5 models + 7 module subgroups on identical test splits."),
+        ("UI & Strict Validation", "Built Streamlit UI, integer/fractional input guard, 10 unit tests, and 14-case parity checker."),
+        ("Viva & Handover", "Completed PDF report, 8-slide deck, and LinkedIn showcase for 6 December 2026 viva.")
     ])
 
-    add_card(s8, left1, top2, card_w, card_h, "3. Future Directions (Step 8 & Beyond)", [
+    add_card(s8, left1, top2, card_w, card_h, "3. Future Directions (Beyond Capstone)", [
         ("Sequential Modeling", "Incorporate recurrent neural architectures (LSTM / GRU) to model temporal trajectories of daily VLE clicks."),
         ("Unstructured Text Data", "Integrate Natural Language Processing (NLP) on discussion forum sentiment and query urgency."),
         ("Live LMS Integration", "Build direct LTI (Learning Tools Interoperability) plugins for Canvas and Moodle platforms.")
     ])
 
     add_card(s8, left2, top2, card_w, card_h, "4. Verification Evidence & References", [
-        ("Deliverables Ready", "Final Report (report/final_report.md), 8-slide PPTX, working Streamlit UI, and unit tests."),
+        ("Deliverables Ready", "Final Report PDF (report/final_report.pdf), 8-slide PPTX & PDF, Streamlit UI, and 10 unit tests."),
         ("Key References", "1. Kuzilek et al. (2017) Open University Learning Analytics Dataset (OULAD), Scientific Data."),
         ("Library Citations", "2. Pedregosa et al. (2011) Scikit-learn; Streamlit UI Framework; Galgotias Capstone Portal."),
-        ("Public Codebase", "GitHub: github.com/devashmitha1308/Academic-Intervention-System (step-7-final-documentation)")
+        ("Public Codebase", "GitHub: github.com/devashmitha1308/Academic-Intervention-System (step-8-final-demo)")
     ])
 
-    # Save presentation
+    # Save presentation directly to canonical presentation/project_presentation.pptx
     output_path = Path("presentation/project_presentation.pptx")
-    alt_path = Path("presentation/SC03_NeuroNexus_Project_Presentation.pptx")
-    try:
-        prs.save(str(output_path))
-        print(f"SUCCESS: Created {output_path} with {len(prs.slides)} slides.")
-    except PermissionError:
-        prs.save(str(alt_path))
-        print(f"SUCCESS: Created {alt_path} with {len(prs.slides)} slides (original file was open/locked).")
+    prs.save(str(output_path))
+    print(f"SUCCESS: Created {output_path} with {len(prs.slides)} slides.")
 
 if __name__ == "__main__":
     build_presentation()

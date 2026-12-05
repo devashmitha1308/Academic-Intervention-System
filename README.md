@@ -26,7 +26,7 @@ The **Academic Intervention System** is an early-warning decision-support tool d
 Open the project root in VS Code. Use Python 3.13 and the recorded model-compatible environment. For a new clone, choose the branch containing the report and saved model:
 
 ```powershell
-git clone --branch step-7-final-documentation https://github.com/devashmitha1308/Academic-Intervention-System.git
+git clone --branch step-8-final-demo https://github.com/devashmitha1308/Academic-Intervention-System.git
 cd Academic-Intervention-System
 python -m venv .venv
 .\.venv\Scripts\activate
@@ -46,13 +46,19 @@ After starting Streamlit, open `http://localhost:8501` in your browser:
 To execute the automated verification test suite:
 
 ```powershell
-# 1. Run unit test suite (8 comprehensive validation tests)
+# 1. Run unit test suite (10 validation, fractional-input, inference, and checker tests)
 python -m unittest -v test_product_predict
 
 # 2. Verify parity between CLI reference and browser UI download
 python src/compare_step6_predictions.py
 
-# 3. Verify student-level zero overlap across splits
+# 3. Run widened independent 14-case UI/CSV vs direct pipeline verification
+python src/compare_independent_cases.py
+
+# 4. Run widened 5-model and 7-module independent benchmark comparison
+python src/compare_baseline.py
+
+# 5. Verify student-level zero overlap across splits
 python src/audit_student_split.py
 ```
 

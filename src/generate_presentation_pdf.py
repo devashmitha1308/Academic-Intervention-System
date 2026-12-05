@@ -60,8 +60,8 @@ def build_pdf_presentation():
         pagesize=(PAGE_WIDTH, PAGE_HEIGHT),
         leftMargin=54,
         rightMargin=54,
-        topMargin=40,
-        bottomMargin=45,
+        topMargin=30,
+        bottomMargin=38,
     )
 
     NAVY = colors.HexColor("#11304A")
@@ -79,30 +79,30 @@ def build_pdf_presentation():
         "SlideTitle",
         parent=styles["Normal"],
         fontName="Helvetica-Bold",
-        fontSize=24,
-        leading=28,
+        fontSize=22,
+        leading=25,
         textColor=NAVY,
-        spaceAfter=12,
+        spaceAfter=8,
     )
 
     card_title_style = ParagraphStyle(
         "CardTitle",
         parent=styles["Normal"],
         fontName="Helvetica-Bold",
-        fontSize=13,
-        leading=16,
+        fontSize=12,
+        leading=15,
         textColor=SAPPHIRE,
-        spaceAfter=6,
+        spaceAfter=4,
     )
 
     bullet_style = ParagraphStyle(
         "CardBullet",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=10.5,
-        leading=14.5,
+        fontSize=9.5,
+        leading=12.8,
         textColor=DARK_TEXT,
-        spaceAfter=4,
+        spaceAfter=3,
     )
 
     tb_hdr = ParagraphStyle(
@@ -161,10 +161,10 @@ def build_pdf_presentation():
                 [
                     ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BG),
                     ("BOX", (0, 0), (-1, -1), 0.75, BORDER_CLR),
-                    ("TOPPADDING", (0, 0), (-1, -1), 8),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 9),
                 ]
             )
         )
@@ -209,7 +209,7 @@ def build_pdf_presentation():
     )
     story.append(t_s1)
     story.append(Spacer(1, 24))
-    story.append(Paragraph("Final Project Presentation & Viva (6 December 2026) | Galgotias University Soft Computing Capstone", ParagraphStyle("S1Bot", fontName="Helvetica", fontSize=11, leading=14, textColor=SLATE)))
+    story.append(Paragraph("Final Project Presentation & Viva (6 December 2026, 10:15 AM IST) | Galgotias University (Section 32)", ParagraphStyle("S1Bot", fontName="Helvetica", fontSize=11, leading=14, textColor=SLATE)))
     story.append(PageBreak())
 
     # ==========================================
@@ -287,7 +287,7 @@ def build_pdf_presentation():
     # ==========================================
     story.extend(slide_header("Method and application workflow"))
     steps_s4 = [
-        ("Step 1: Input Validation & Schema Enforcement", "Validate 20 features against data types and physical boundaries (e.g., scores strictly within [0.0, 100.0]%, non-negative clicks and active days). Inline errors block invalid submissions before inference."),
+        ("Step 1: Input Validation & Fractional Guard", "Validate 20 features for non-blank entries, percentage bounds [0.0, 100.0]%, non-negative metrics, and strict whole-integer enforcement on all 7 count/credit fields (rejects fractions like 1.5)."),
         ("Step 2: Zero-Leakage Pipeline Transformation", "Feed verified raw inputs into fitted ColumnTransformer. Imputes missing attributes using training medians/modes and standardizes numeric indicators using training scales."),
         ("Step 3: Multi-Layer Perceptron Neural Network (ANN)", "Scikit-learn MLPClassifier with 2 hidden layers (64 and 32 neurons, ReLU activation, Adam optimizer). Processes non-linear feature interactions to estimate posterior risk probability."),
         ("Step 4: Decision Support & Record Audit Export", "Display risk classification badge, calibrated probability gauge, and tailored academic intervention actions. Allows one-click CSV export ('step5_prediction.csv') for mentor tracking.")
@@ -320,14 +320,14 @@ def build_pdf_presentation():
     # ==========================================
     story.extend(slide_header("Baseline and ANN on the same test rows"))
     s5_tbl_data = [
-        [Paragraph("Evaluation Metric", tb_hdr), Paragraph("Threshold Baseline (Pass Mark <= 50%)", tb_hdr), Paragraph("ANN Pipeline (MLP 64, 32)", tb_hdr), Paragraph("Performance Gain / Impact", tb_hdr)],
-        [Paragraph("Accuracy", tb_cell), Paragraph("72.74% (3,560 / 4,894)", tb_cell_center), Paragraph("<b>82.82% (4,053 / 4,894)</b>", tb_cell_center), Paragraph("+10.08% overall accuracy gain", tb_cell)],
-        [Paragraph("Precision (Class 1)", tb_cell), Paragraph("92.95% (1,371 / 1,475)", tb_cell_center), Paragraph("88.23% (2,031 / 2,302)", tb_cell_center), Paragraph("High-confidence intervention alerts", tb_cell)],
-        [Paragraph("Recall (Class 1)", tb_cell), Paragraph("52.71% (1,371 / 2,601)", tb_cell_center), Paragraph("<b>78.09% (2,031 / 2,601)</b>", tb_cell_center), Paragraph("+25.38% gain in at-risk detection", tb_cell)],
-        [Paragraph("F1-Score (Class 1)", tb_cell), Paragraph("0.6727", tb_cell_center), Paragraph("<b>0.8285</b>", tb_cell_center), Paragraph("+0.1558 improvement in harmonic balance", tb_cell)],
-        [Paragraph("False Negatives (Missed)", tb_cell), Paragraph("1,230 missed students", tb_cell_center), Paragraph("<b>570 missed students</b>", tb_cell_center), Paragraph("<b>53.66% reduction in missed at-risk students!</b>", tb_cell)],
+        [Paragraph("Model (Held-Out Test: 4,894 rows)", tb_hdr), Paragraph("Accuracy", tb_hdr), Paragraph("Precision / Recall", tb_hdr), Paragraph("F1 Score & Missed Students", tb_hdr)],
+        [Paragraph("Threshold Baseline (Score <= 50%)", tb_cell), Paragraph("72.74%", tb_cell_center), Paragraph("92.95% / 52.71%", tb_cell_center), Paragraph("0.6727 | 1,230 missed (FN)", tb_cell)],
+        [Paragraph("Majority-Class Dummy Baseline", tb_cell), Paragraph("53.15%", tb_cell_center), Paragraph("53.15% / 100.00%", tb_cell_center), Paragraph("0.6941 | 2,293 false alarms", tb_cell)],
+        [Paragraph("Decision Tree Baseline (d=4)", tb_cell), Paragraph("79.12%", tb_cell_center), Paragraph("89.61% / 68.67%", tb_cell_center), Paragraph("0.7775 | 815 missed (FN)", tb_cell)],
+        [Paragraph("Logistic Regression (Linear)", tb_cell), Paragraph("82.00%", tb_cell_center), Paragraph("86.32% / 78.59%", tb_cell_center), Paragraph("0.8227 | 557 FN (324 FP)", tb_cell)],
+        [Paragraph("<b>ANN Pipeline (MLP 64, 32)</b>", tb_cell), Paragraph("<b>82.82% (#1)</b>", tb_cell_center), Paragraph("88.23% / 78.09%", tb_cell_center), Paragraph("<b>0.8285 (#1) | 570 FN (-53.66%)</b>", tb_cell)],
     ]
-    t_s5_tbl = Table(s5_tbl_data, colWidths=[2.8 * inch, 2.8 * inch, 2.8 * inch, 3.4 * inch])
+    t_s5_tbl = Table(s5_tbl_data, colWidths=[3.0 * inch, 2.2 * inch, 2.8 * inch, 3.8 * inch])
     t_s5_tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), SAPPHIRE),
         ("BOX", (0, 0), (-1, -1), 0.75, BORDER_CLR),
@@ -339,14 +339,14 @@ def build_pdf_presentation():
     story.append(t_s5_tbl)
     story.append(Spacer(1, 14))
 
-    c5_1 = make_card("Identical Test Split Rigor", [
-        ("Sample Rigor", "Both models evaluated on the identical 4,894 held-out test rows (4,318 unseen students)."),
-        ("Baseline Rule", "Heuristic threshold: flags student as at-risk if assessment_average <= 50.0% (standard university pass cutoff).")
+    c5_1 = make_card("Widened 5-Model & 7-Module Rigor", [
+        ("Identical Test Rows", "All 5 methods evaluated on identical 4,894 held-out test rows (4,318 unseen students, 0% overlap)."),
+        ("Module Subgroups", "ANN beats Threshold Baseline F1 across 6 of 7 independent course modules (AAA through FFF).")
     ], width_inch=5.8, height_inch=1.8)
 
     c5_2 = make_card("Key Quantitative Takeaway", [
-        ("Halving Missed Students", "ANN cuts false negatives from 1,230 to 570—a 53.66% reduction in students slipping through without support."),
-        ("Multi-Modal Engagement", "ANN detects early disengagement from VLE activity drops before grades collapse below 50%.")
+        ("Highest Accuracy & F1", "ANN outperforms Logistic Regression (+0.82% acc, 53 fewer false alarms), Decision Tree, and Threshold rule."),
+        ("53.66% Fewer Missed Students", "ANN cuts false negatives from 1,230 to 570 using combined grades + VLE engagement.")
     ], width_inch=5.8, height_inch=1.8)
 
     t_s5_cards = Table([[c5_1, c5_2]], colWidths=[5.9 * inch, 5.9 * inch])
@@ -391,11 +391,11 @@ def build_pdf_presentation():
     left_img = Image(str(img_screen), width=5.6 * inch, height=3.6 * inch) if img_screen.exists() else Paragraph("Application Screenshot", bullet_style)
 
     c7_right = make_card("Rigorous Rehearsal & Testing Evidence", [
-        ("Normal Case (Row 0)", "Loaded STU-6516 (Module AAA, 2013J, score 76.5%, clicks 587) -> Class 0 (Lower Risk), prob 6.21%, standard monitoring advice."),
-        ("Boundary Case (Score 0%)", "Loaded score = 0.0% -> Correctly evaluated as Class 1 (Higher Risk), prob 98.43%, triggers urgent mentor outreach."),
-        ("Invalid Input Rejection", "Tested score = 105.0% -> Inline red validation banner caught out-of-range value; prediction cleanly withheld without server crash."),
-        ("Automated Unit Tests", "python -m unittest -v test_product_predict -> 8/8 unit tests passed (OK in ~4.6s)."),
-        ("CLI vs UI Prediction Parity", "python src/compare_step6_predictions.py -> PASS: All 20 inputs, predicted class, and label match identically.")
+        ("Normal Case (Row 0)", "STU-6516 (AAA, 2013J, score 76.5%, clicks 587) -> Class 0 (Lower Risk), prob 6.21%."),
+        ("Boundary Cases", "All 4 assessment scores = 0.0% -> Class 1, prob 89.37%; assessment_average = 100.0% -> Class 0, prob 4.19%."),
+        ("Invalid & Fractional Guard", "Score = 105.0% -> range error; count = 1.5 -> whole-number error; prediction safely withheld."),
+        ("Automated Unit Tests", "python -m unittest -v test_product_predict -> 10/10 unit tests passed (OK)."),
+        ("Widened Independent Check", "14/14 independent validation/test/boundary cases & malformed-CSV checks PASS (step8_independent_comparison.csv).")
     ], width_inch=5.9, height_inch=3.6)
 
     t_s7 = Table([[left_img, c7_right]], colWidths=[5.8 * inch, 6.0 * inch])
@@ -403,7 +403,7 @@ def build_pdf_presentation():
     story.append(t_s7)
     story.append(Spacer(1, 10))
 
-    demo_seq = Table([[Paragraph("<b>Live Demonstration Sequence for Viva:</b> 1. Launch app -> 2. Click 'Load one existing example' -> 3. Run prediction -> 4. Review probability & supportive advice -> 5. Download 'step5_prediction.csv' -> 6. Demonstrate boundary rejection (score = 105%).", ParagraphStyle("SeqBot", fontName="Helvetica", fontSize=10.5, leading=14, textColor=DARK_TEXT))]], colWidths=[11.8 * inch])
+    demo_seq = Table([[Paragraph("<b>Live Demonstration Sequence for 6 December Viva:</b> 1. Load existing example -> 2. Predict (Class 0, 6.21%) -> 3. Export CSV -> 4. Reject invalid score (105%) & fractional count (1.5).", ParagraphStyle("SeqBot", fontName="Helvetica", fontSize=10.5, leading=14, textColor=DARK_TEXT))]], colWidths=[11.8 * inch])
     demo_seq.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BG),
         ("BOX", (0, 0), (-1, -1), 0.75, BORDER_CLR),
@@ -419,28 +419,28 @@ def build_pdf_presentation():
     # ==========================================
     story.extend(slide_header("Conclusion, contributions and next work"))
     c8_1 = make_card("1. Key Findings & Project Impact", [
-        ("Performance Superiority", "The ANN achieves 82.82% test accuracy and 78.09% recall, substantially outperforming the 72.74% baseline."),
-        ("53.7% Fewer Missed Students", "Cuts false negatives from 1,230 to 570, ensuring early intervention reaches at-risk learners."),
-        ("Multi-Modal Advantage", "Proves that combining clickstream engagement with grades detects disengagement weeks before exam failure.")
+        ("Performance Superiority", "The ANN achieves 82.82% test accuracy and 0.8285 F1, ranking #1 across all 5 tested models."),
+        ("53.66% Fewer Missed Students", "Cuts false negatives from 1,230 to 570, ensuring early intervention reaches at-risk learners."),
+        ("Multi-Modal Advantage", "Combines clickstream engagement with grades to detect disengagement before exam failure.")
     ])
     c8_2 = make_card("2. Individual Contributions (NeuroNexus)", [
-        ("NUKA DEVASHMITHA REDDY (Lead)", "Data isolation with GroupShuffleSplit (zero leakage across 28,785 students) & pre-prediction cutoff check."),
-        ("Modeling & Baseline", "Trained MLPClassifier neural pipeline; engineered 50%-cutoff comparator with paired evaluation."),
-        ("Product & Quality", "Developed Streamlit interactive UI, input validator, 8 automated unit tests, and CLI-UI parity checks."),
-        ("Viva Readiness", "Prepared for project presentation & viva on 6 December 2026 (Galgotias University, Section 32).")
+        ("NUKA DEVASHMITHA REDDY (Lead)", "GroupShuffleSplit data isolation (0% overlap) & pre-prediction submission cutoff checks."),
+        ("Widened Modeling", "Trained ANN MLPClassifier; benchmarked 5 models + 7 module subgroups on identical test splits."),
+        ("UI & Strict Validation", "Built Streamlit UI, integer/fractional input guard, 10 unit tests, and 14-case parity checker."),
+        ("Viva & Handover", "Completed PDF report, 8-slide deck, and LinkedIn showcase for 6 December 2026 viva.")
     ])
-    c8_3 = make_card("3. Future Directions (Step 8 & Beyond)", [
+    c8_3 = make_card("3. Future Directions (Beyond Capstone)", [
         ("Sequential Modeling", "Incorporate recurrent neural architectures (LSTM / GRU) to model temporal trajectories of daily VLE clicks."),
         ("Unstructured Text Data", "Integrate Natural Language Processing (NLP) on discussion forum sentiment and query urgency."),
         ("Live LMS Integration", "Build direct LTI (Learning Tools Interoperability) plugins for Canvas and Moodle platforms.")
     ])
     c8_4 = make_card("4. Verification Evidence & References", [
-        ("Deliverables Ready", "Final Report (report/final_report.pdf & .md), 8-slide PPTX/PDF, working Streamlit UI, and 8 unit tests."),
+        ("Deliverables Ready", "Final Report (report/final_report.pdf & .md), 8-slide PPTX & PDF, working Streamlit UI, and 10 unit tests."),
         ("Key References", "1. Kuzilek et al. (2017) Open University Learning Analytics Dataset (OULAD), Scientific Data."),
         ("Library Citations", "2. Pedregosa et al. (2011) Scikit-learn; Streamlit UI Framework; Galgotias Capstone Portal."),
         ("Public Codebase", "GitHub: github.com/devashmitha1308/Academic-Intervention-System (step-8-final-demo)")
     ])
-    t_s8 = Table([[c8_1, c8_2], [Spacer(1, 10), Spacer(1, 10)], [c8_3, c8_4]], colWidths=[5.9 * inch, 5.9 * inch])
+    t_s8 = Table([[c8_1, c8_2], [Spacer(1, 6), Spacer(1, 6)], [c8_3, c8_4]], colWidths=[5.9 * inch, 5.9 * inch])
     t_s8.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
     story.append(t_s8)
 

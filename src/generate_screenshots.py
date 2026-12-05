@@ -72,15 +72,15 @@ def create_form_screenshot():
     ax.text(53, 66, "Academic Performance & VLE Engagement", color="#60a5fa", fontsize=11, fontweight="bold")
     acad_fields = [
         ("Assessment Average Score (%)", "76.5"),
-        ("Number of Assessments Submitted", "2.0"),
+        ("Number of Assessments Submitted (integer)", "2"),
         ("Maximum Assessment Score (%)", "79.0"),
         ("Minimum Assessment Score (%)", "74.0"),
         ("Weighted Assessment Score (%)", "77.33"),
-        ("VLE Total Clicks", "587.0"),
+        ("VLE Total Clicks (integer)", "587"),
         ("Average Clicks per Activity", "3.07"),
-        ("Maximum Clicks on Single Activity", "21.0"),
-        ("Active Online Learning Days", "44.0"),
-        ("Unique Course Resources Accessed", "41.0"),
+        ("Maximum Clicks on Single Activity (integer)", "21"),
+        ("Active Online Learning Days (integer)", "44"),
+        ("Unique Course Resources Accessed (integer)", "41"),
     ]
     y_pos = 62
     for label, val in acad_fields:
@@ -136,7 +136,7 @@ def create_result_screenshot():
     metric_card = patches.FancyBboxPatch((8, 43), 40, 9.5, boxstyle="round,pad=0.5", facecolor="#262730", edgecolor="#4b5563", linewidth=1)
     ax.add_patch(metric_card)
     ax.text(10, 49.5, "Estimated Risk Probability", color="#9ca3af", fontsize=10)
-    ax.text(10, 45, "5.19%", color="#34d399", fontsize=18, fontweight="bold")
+    ax.text(10, 45, "6.21%", color="#34d399", fontsize=18, fontweight="bold")
 
     # Notice
     ax.text(8, 38, "Educational decision-support prediction only. Assists mentors in proactive outreach.", color="#9ca3af", fontsize=8.5, style="italic")
@@ -148,7 +148,7 @@ def create_result_screenshot():
     ax.text(10, 31, "Prediction Output Table (1 row, 25 columns)", color="#60a5fa", fontsize=10, fontweight="bold")
     
     headers = ["predicted_class", "label", "probability", "code_module", "score_avg", "clicks"]
-    vals = ["0", "Lower Risk", "0.0519", "AAA", "76.5", "587.0"]
+    vals = ["0", "Lower Risk", "0.0621", "AAA", "76.5", "587"]
     x = 10
     for h, v in zip(headers, vals):
         ax.text(x, 26, h, color="#9ca3af", fontsize=8, fontweight="bold")

@@ -1,11 +1,24 @@
-"""Automated validation unit tests for SC03 Product V1."""
+"""Automated validation, fractional-input, inference, and comparison unit tests for SC03."""
 
+from pathlib import Path
+import tempfile
 import unittest
-from src.product_predict import FEATURES, validate_inputs, load_model, predict_one
+
+import pandas as pd
+
+from src.compare_step6_predictions import compare_prediction_files, read_prediction
+from src.product_predict import (
+    FEATURES,
+    INTEGER_FEATURES,
+    ROOT,
+    load_model,
+    predict_one,
+    validate_inputs,
+)
 
 
 class ValidationTests(unittest.TestCase):
-    """Unit tests for student indicator schema and range validation."""
+    """Unit tests for student indicator schema, fractional-input rejection, and inference."""
 
     def setUp(self):
         """Prepare a baseline valid input dictionary before each test."""
@@ -21,15 +34,15 @@ class ValidationTests(unittest.TestCase):
             "studied_credits": "60",
             "disability": "N",
             "assessment_average": "62.5",
-            "assessment_count": "2.0",
+            "assessment_count": "2",
             "assessment_max": "65.0",
             "assessment_min": "60.0",
             "assessment_weighted_average": "63.33",
-            "total_clicks": "152.0",
+            "total_clicks": "152",
             "average_clicks": "2.24",
-            "maximum_clicks": "6.0",
-            "active_days": "16.0",
-            "unique_resources": "19.0",
+            "maximum_clicks": "6",
+            "active_days": "16",
+            "unique_resources": "19",
         }
 
     def test_normal(self):
@@ -37,8 +50,9 @@ class ValidationTests(unittest.TestCase):
         clean = validate_inputs(self.values)
         self.assertEqual(clean["assessment_average"], 62.5)
         self.assertEqual(clean["code_module"], "DDD")
-        self.assertEqual(clean["studied_credits"], 60.0)
-        self.assertEqual(clean["active_days"], 16.0)
+        self.assertIsInstance(clean["studied_credits"], int)
+        self.assertEqual(clean["studied_credits"], 60)
+        self.assertEqual(clean["active_days"], 16)
 
     def test_assessment_boundaries(self):
         """Verify boundary inputs at exactly 0% and 100% for academic scores."""
@@ -63,6 +77,24 @@ class ValidationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_inputs(self.values)
                 self.values[field] = original
+
+    def test_fractional_integer_fields_rejected(self):
+        """Verify rejection of fractional values on count and credit integer fields."""
+        for field in sorted(INTEGER_FEATURES):
+            for bad_val in ("1.5", "2.25", "0.5"):
+                with self.subTest(field=field, bad_val=bad_val):
+                    original = self.values[field]
+                    self.values[field] = bad_val
+                    with self.assertRaises(ValueError):
+                        validate_inputs(self.values)
+                    self.values[field] = original
+
+        # Continuous fields must still accept valid fractional decimals
+        self.values["assessment_average"] = "76.5"
+        self.values["average_clicks"] = "3.07"
+        clean = validate_inputs(self.values)
+        self.assertEqual(clean["assessment_average"], 76.5)
+        self.assertEqual(clean["average_clicks"], 3.07)
 
     def test_missing_feature(self):
         """Verify that omitting a mandatory input feature raises ValueError."""
@@ -92,9 +124,9 @@ class ValidationTests(unittest.TestCase):
         disengaged["assessment_max"] = "20.0"
         disengaged["assessment_min"] = "10.0"
         disengaged["assessment_weighted_average"] = "15.0"
-        disengaged["total_clicks"] = "5.0"
-        disengaged["active_days"] = "2.0"
-        disengaged["unique_resources"] = "3.0"
+        disengaged["total_clicks"] = "5"
+        disengaged["active_days"] = "2"
+        disengaged["unique_resources"] = "3"
         result = predict_one(model, disengaged)
         self.assertEqual(result["predicted_class"], 1)
         self.assertGreater(result["risk_probability"], 0.70)
@@ -109,6 +141,31 @@ class ValidationTests(unittest.TestCase):
         result = predict_one(model, unseen)
         self.assertIn(result["predicted_class"], (0, 1))
         self.assertTrue(0.0 <= result["risk_probability"] <= 1.0)
+
+    def test_comparison_checker_rejects_empty_and_malformed(self):
+        """Verify that compare_step6_predictions rejects empty, malformed, and mismatched CSVs."""
+        ref_path = ROOT / "data" / "reports" / "step5_ui_reference_prediction.csv"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+
+            empty_csv = tmp_dir / "empty.csv"
+            empty_csv.write_text("", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_prediction(empty_csv)
+
+            malformed_csv = tmp_dir / "malformed.csv"
+            malformed_csv.write_text("predicted_class,label\n0,Lower Risk\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_prediction(malformed_csv)
+
+            # Mismatched prediction values must be flagged
+            ref_df = pd.read_csv(ref_path)
+            altered = ref_df.copy()
+            altered.loc[0, "predicted_class"] = 1
+            altered_csv = tmp_dir / "altered.csv"
+            altered.to_csv(altered_csv, index=False)
+            diffs, _ = compare_prediction_files(ref_path, altered_csv)
+            self.assertIn("predicted_class", diffs)
 
 
 if __name__ == "__main__":

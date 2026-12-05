@@ -497,66 +497,67 @@ def generate_pdf():
         )
     )
 
-    story.append(Paragraph("7. Saved Comparison Results", styles["SectionHeader"]))
+    story.append(Paragraph("7. Saved Comparison Results (Widened Benchmarks)", styles["SectionHeader"]))
+    story.append(
+        Paragraph(
+            "Saved results in <code>step4_comparison.csv</code>, <code>step4_extended_model_comparison.csv</code>, and "
+            "<code>step4_module_subgroup_comparison.csv</code> compare the ANN against four independent baselines on identical "
+            "student-isolated splits (4,857 validation and 4,894 unseen test rows). On held-out test data, the ANN ranks #1 on both "
+            "Accuracy (82.82%) and F1 Score (0.8285), beating the threshold baseline in 6 of 7 course modules:",
+            styles["ReportBody"],
+        )
+    )
     comp_data = [
         [
-            Paragraph("Metric", styles["TableHeader"]),
-            Paragraph("Baseline (Val)", styles["TableHeader"]),
-            Paragraph("ANN (Val)", styles["TableHeader"]),
-            Paragraph("Baseline (Test)", styles["TableHeader"]),
-            Paragraph("ANN (Test)", styles["TableHeader"]),
-            Paragraph("Impact / Gain on Test", styles["TableHeader"]),
+            Paragraph("Model (Held-Out Test)", styles["TableHeader"]),
+            Paragraph("Accuracy", styles["TableHeader"]),
+            Paragraph("Precision", styles["TableHeader"]),
+            Paragraph("Recall", styles["TableHeader"]),
+            Paragraph("F1 Score", styles["TableHeader"]),
+            Paragraph("FP / FN Errors", styles["TableHeader"]),
         ],
         [
-            Paragraph("Accuracy", styles["TableCell"]),
-            Paragraph("71.86%", styles["TableCellCenter"]),
-            Paragraph("82.29%", styles["TableCellCenter"]),
+            Paragraph("Threshold Baseline (&lt;=50%)", styles["TableCell"]),
             Paragraph("72.74%", styles["TableCellCenter"]),
-            Paragraph("<b>82.82%</b>", styles["TableCellCenter"]),
-            Paragraph("+10.08% overall gain", styles["TableCell"]),
-        ],
-        [
-            Paragraph("Precision", styles["TableCell"]),
-            Paragraph("92.37%", styles["TableCellCenter"]),
-            Paragraph("88.53%", styles["TableCellCenter"]),
-            Paragraph("92.95%", styles["TableCellCenter"]),
-            Paragraph("88.23%", styles["TableCellCenter"]),
-            Paragraph("High confidence alerts", styles["TableCell"]),
-        ],
-        [
-            Paragraph("Recall (At-Risk)", styles["TableCell"]),
-            Paragraph("50.95%", styles["TableCellCenter"]),
-            Paragraph("76.39%", styles["TableCellCenter"]),
+            Paragraph("<b>92.95%</b>", styles["TableCellCenter"]),
             Paragraph("52.71%", styles["TableCellCenter"]),
-            Paragraph("<b>78.09%</b>", styles["TableCellCenter"]),
-            Paragraph("+25.38% detection jump", styles["TableCell"]),
-        ],
-        [
-            Paragraph("F1 Score", styles["TableCell"]),
-            Paragraph("0.6568", styles["TableCellCenter"]),
-            Paragraph("0.8202", styles["TableCellCenter"]),
             Paragraph("0.6727", styles["TableCellCenter"]),
+            Paragraph("104 FP / 1,230 FN", styles["TableCellCenter"]),
+        ],
+        [
+            Paragraph("Majority Dummy", styles["TableCell"]),
+            Paragraph("53.15%", styles["TableCellCenter"]),
+            Paragraph("53.15%", styles["TableCellCenter"]),
+            Paragraph("<b>100.00%</b>", styles["TableCellCenter"]),
+            Paragraph("0.6941", styles["TableCellCenter"]),
+            Paragraph("2,293 FP / 0 FN", styles["TableCellCenter"]),
+        ],
+        [
+            Paragraph("Decision Tree (max_depth=4)", styles["TableCell"]),
+            Paragraph("79.12%", styles["TableCellCenter"]),
+            Paragraph("89.61%", styles["TableCellCenter"]),
+            Paragraph("68.67%", styles["TableCellCenter"]),
+            Paragraph("0.7775", styles["TableCellCenter"]),
+            Paragraph("207 FP / 815 FN", styles["TableCellCenter"]),
+        ],
+        [
+            Paragraph("Logistic Regression", styles["TableCell"]),
+            Paragraph("82.00%", styles["TableCellCenter"]),
+            Paragraph("86.32%", styles["TableCellCenter"]),
+            Paragraph("78.59%", styles["TableCellCenter"]),
+            Paragraph("0.8227", styles["TableCellCenter"]),
+            Paragraph("324 FP / 557 FN", styles["TableCellCenter"]),
+        ],
+        [
+            Paragraph("<b>ANN Pipeline (MLP 64, 32)</b>", styles["TableCell"]),
+            Paragraph("<b>82.82%</b>", styles["TableCellCenter"]),
+            Paragraph("88.23%", styles["TableCellCenter"]),
+            Paragraph("78.09%", styles["TableCellCenter"]),
             Paragraph("<b>0.8285</b>", styles["TableCellCenter"]),
-            Paragraph("+0.1558 balanced score", styles["TableCell"]),
-        ],
-        [
-            Paragraph("False Negatives", styles["TableCell"]),
-            Paragraph("1,259", styles["TableCellCenter"]),
-            Paragraph("606", styles["TableCellCenter"]),
-            Paragraph("1,230", styles["TableCellCenter"]),
-            Paragraph("<b>570</b>", styles["TableCellCenter"]),
-            Paragraph("<b>53.66% reduction in missed students!</b>", styles["TableCell"]),
-        ],
-        [
-            Paragraph("False Positives", styles["TableCell"]),
-            Paragraph("108", styles["TableCellCenter"]),
-            Paragraph("254", styles["TableCellCenter"]),
-            Paragraph("104", styles["TableCellCenter"]),
-            Paragraph("271", styles["TableCellCenter"]),
-            Paragraph("Low-harm supportive check-ins", styles["TableCell"]),
+            Paragraph("<b>271 FP / 570 FN (-53.66% FN)</b>", styles["TableCellCenter"]),
         ],
     ]
-    t_comp = Table(comp_data, colWidths=[1.3 * inch, 1.0 * inch, 1.0 * inch, 1.0 * inch, 1.0 * inch, 1.7 * inch])
+    t_comp = Table(comp_data, colWidths=[1.7 * inch, 0.85 * inch, 0.85 * inch, 0.85 * inch, 0.85 * inch, 1.9 * inch])
     t_comp.setStyle(
         TableStyle(
             [
@@ -589,10 +590,13 @@ def generate_pdf():
     story.append(Paragraph("9. Working UI and Testing", styles["SectionHeader"]))
     story.append(
         Paragraph(
-            "The interactive Streamlit app (<code>app.py</code>) provides 1-click sample loading, form validation, risk meters, and CSV export. "
-            "<br/><b>Automated Test Suite (<code>test_product_predict.py</code>):</b> 8 unit tests verify normal parsing, 0% and 100% boundaries, "
-            "negative rejection, missing features, invalid strings, end-to-end inference, disengaged profiles, and unknown categorical resilience (8/8 OK). "
-            "<br/><b>Prediction Parity:</b> CLI reference and UI CSV export match identically across all 20 inputs, class (0), and probability (6.21%).",
+            "The interactive Streamlit app (<code>app.py</code>) provides 1-click sample loading, whole-integer enforcement on count/credit fields, "
+            "percentage bounds checking, risk meters, and CSV export. "
+            "<br/><b>Automated Test Suite (<code>test_product_predict.py</code>):</b> 10 unit tests verify normal parsing, 0% and 100% boundaries, "
+            "fractional integer rejection, negative rejection, missing features, invalid strings, end-to-end inference, disengaged profiles, "
+            "unseen categorical resilience, and malformed CSV rejection in the comparison checker (10/10 OK). "
+            "<br/><b>Widened Independent Comparison:</b> CLI reference and UI CSV export match on Row 0 (Class 0, 6.21%), and "
+            "<code>compare_independent_cases.py</code> confirms 14/14 independent validation, test, and boundary scenarios match 100%.",
             styles["ReportBody"],
         )
     )
@@ -612,10 +616,9 @@ def generate_pdf():
         Paragraph(
             "<b>Team NeuroNexus Contributions (NUKA DEVASHMITHA REDDY):</b> Designed problem scope and schema (Step 1); implemented zero-leakage "
             "<code>GroupShuffleSplit</code> and pre-prediction submission cutoff checks (Step 2); trained and evaluated MLPClassifier neural pipeline (Step 3); "
-            "engineered baseline comparator with paired testing (Step 4); built Streamlit UI, validators, 8 automated unit tests, and screenshot evidence (Step 5); "
-            "executed 10 testing procedures and parity checks (Step 6); authored complete documentation, 8-slide presentation deck, and PDF report (Step 7); "
-            "conducted final demonstration rehearsal, recorded outcome logs, prepared project showcase, and completed project handover (Step 8). "
-            "Prepared for project presentation and viva on <b>6 December 2026</b>.<br/>"
+            "widened baseline and 7-module subgroup comparisons (Step 4); built Streamlit UI, fractional-input rejection, 10 automated unit tests, and screenshots (Step 5); "
+            "executed 10 testing procedures and 14-case independent parity checks (Step 6); authored final report PDF/MD and 8-slide deck (Step 7); "
+            "conducted final demonstration rehearsal, LinkedIn project showcase, and handover for the <b>6 December 2026</b> viva (Step 8).<br/>"
             "<b>References:</b> (1) Kuzilek et al. (2017), Open University Learning Analytics Dataset, <i>Scientific Data</i>; "
             "(2) Pedregosa et al. (2011), Scikit-learn; (3) Streamlit Framework Docs; (4) Galgotias Soft Computing Capstone Guide.",
             styles["ReportBody"],

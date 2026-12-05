@@ -2,9 +2,9 @@
 
 ## Project and environment
 
-- Project: SC03 Student Performance and Academic Intervention System (Team NeuroNexus).
+- Project: SC03 Student Performance and Academic Intervention System (Team NeuroNexus, Leader: NUKA DEVASHMITHA REDDY).
 - Branch: `step-7-final-documentation`.
-- Commit tested: `8e64073`.
+- Tested codebase snapshot recorded via `git rev-parse --short HEAD` in verification runs (`data/reports/step7_fresh_check.txt`).
 - Python version: `3.13.5` (recorded direct runtime in `requirements-step7-runtime.txt`).
 - Launch from the repository root: `python -m streamlit run app.py`.
 - Reference input: first row of `data/processed/validation.csv` (Student STU-6516, Module AAA, 2013J, assessment score 76.5%, clicks 587).
@@ -31,8 +31,8 @@ The following observations were recorded during our technical rehearsal of the l
 | Case | Action | Expected behaviour | Rehearsal observation |
 |---|---|---|---|
 | **Normal Case** | Click "Load one existing example" and click "Predict Academic Risk & Supportive Action". | Form populates from `validation.csv` (row 0). App displays prediction status, probability meter, supportive action plan, and CSV download button. | Loaded Student STU-6516 (`AAA`, `2013J`, score 76.5%, clicks 587). Displayed `Class 0 - Lower Risk (Standard Academic Progress)`, risk probability `6.21%`, standard progress monitoring advice, and CSV download. |
-| **Boundary Case** | Reload sample, set `assessment_average` to `0.0%`, and submit. | Accepts boundary condition and computes valid model inference. | Accepted 0.0% score; displayed `Class 1 - Higher Risk`, risk probability `98.43%`, and faculty mentoring recommendation. |
-| **Invalid Case** | Reload sample, set `assessment_average` to `105.0%`, and submit. | Form validation catches out-of-range score; displays red inline alert banner and withholds prediction. | Displayed `assessment_average: score must be between 0 and 100.` Prediction cleanly withheld without unhandled exceptions. |
+| **Boundary Case (All 4 Scores 0%)** | Reload sample, set all 4 assessment score fields (`assessment_average`, `assessment_max`, `assessment_min`, `assessment_weighted_average`) to `0.0%`, and submit. (Also tested `assessment_average=0.0` alone). | Accepts `0.0%` boundary and computes valid prediction. | Setting all 4 scores to `0.0%` displayed `Class 1 - Higher Risk`, risk probability `89.37%`; setting `assessment_average=0.0` alone returned `Class 0`, prob `20.96%`; `assessment_average=100.0%` returned `Class 0`, prob `4.19%`. |
+| **Invalid / Fractional Cases** | Reload sample, set `assessment_average` to `105.0%` (or set integer `assessment_count` to `1.5`), and submit. | Form validation catches out-of-range score or fractional count; displays red inline banner and withholds prediction. | Displayed `assessment_average: score must be between 0 and 100.` and `assessment_count: enter a whole number (fractional values are not allowed).` |
 | **Missing Model Recovery** | Simulate missing model artifact by temporarily renaming `ann_model.pkl`. | Interface catches missing dependency; shows explanatory alert prompting user to restore model. | Displayed `The saved model could not be loaded: Saved model or metadata is missing. Restore your Step 3 files.` Restored file and app resumed immediately. |
 | **Result Export Check** | Click "Download this result as CSV" and compare with reference script. | Browser downloads `step5_prediction.csv`; contents match CLI reference prediction identically. | Executed `python src/compare_step6_predictions.py`; verified exact match across all 20 inputs, predicted class, and label (`PASS`). |
 
@@ -55,20 +55,21 @@ A reviewer can execute and test the complete project using the following command
    ```powershell
    python -m unittest -v test_product_predict
    ```
-   Runs 5 unit tests verifying input schema, boundary ranges, and error handling.
-4. **Prediction Parity Verification**:
+   Runs 10 unit tests verifying input schema, fractional integer rejection, boundary ranges, inference, and malformed CSV checks.
+4. **Prediction Parity & Widened Independent Verification**:
    ```powershell
    python src/compare_step6_predictions.py
+   python src/compare_independent_cases.py
    ```
-   Verifies exact numerical parity between the CLI pipeline and the web UI download.
+   Verifies exact numerical parity across Row 0 and 14 diverse independent validation, test, and boundary scenarios.
 
 ## Contributions and next work
 
-- **Devashmitha (Team NeuroNexus)**:
-  - Authored the comprehensive final report in `report/final_report.md`.
-  - Built the 8-slide presentation deck in `presentation/project_presentation.pptx`.
-  - Conducted live demonstration rehearsal and recorded actual test observations.
-  - Verified reproducibility on a clean virtual environment and documented runtime instructions.
-- **Next Work (Step 8)**:
-  - Final live project demonstration for faculty review on 13 December 2026.
-  - Publishing public showcase and project summary on LinkedIn.
+- **NUKA DEVASHMITHA REDDY (Team Leader, NeuroNexus)**:
+  - Authored the comprehensive final report in `report/final_report.md` and `report/final_report.pdf`.
+  - Built the 8-slide presentation deck in `presentation/project_presentation.pptx` and `presentation/project_presentation.pdf`.
+  - Fixed fractional integer input validation and widened independent model and UI-vs-Python comparisons.
+  - Conducted live demonstration rehearsal and verified reproducibility on a clean virtual environment.
+- **Next Work (Step 8 & Viva)**:
+  - Final live project presentation and viva for faculty review on **6 December 2026 (10:15–10:24 AM IST, Section 32)**.
+  - Maintaining the public GitHub branch and LinkedIn showcase submission.

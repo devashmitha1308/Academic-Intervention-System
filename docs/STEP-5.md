@@ -82,20 +82,20 @@ The application validates all inputs, evaluates the indicators against the train
 
 | Case | Actual input or evidence path | Expected behaviour | Observed behaviour | Pass/Fail |
 |---|---|---|---|---|
-| Normal | Row 0 of `data/processed/validation.csv` (Module AAA, 2013J, score 76.5%, clicks 587) | Passes validation; returns class 0, probability 0.0519, and standard monitoring guidance | Returned class 0, label "Lower Risk (Standard Academic Progress)", probability 0.0519, actionable plan | Pass |
-| Boundary | `assessment_average` tested at 0.0% and 100.0% | Passes validation as valid edge values; model executes prediction successfully | Both 0.0% and 100.0% accepted without errors; valid prediction output generated | Pass |
-| Invalid or missing input | `assessment_average = "-5"`, `assessment_average = "105"`, `code_module = ""`, missing features | Rejects invalid input with descriptive `ValueError`; prevents model execution | Raised `ValueError: assessment_average: score must be between 0 and 100.` and `missing required feature.` | Pass |
+| Normal | Row 0 of `data/processed/validation.csv` (Module AAA, 2013J, score 76.5%, clicks 587) | Passes validation; returns class 0, probability 0.0621, and standard monitoring guidance | Returned class 0, label "Lower Risk (Standard Academic Progress)", probability 0.0621, actionable plan | Pass |
+| Boundary | All 4 assessment scores tested at 0.0%, and `assessment_average` tested at 100.0% | Passes validation as valid edge values; model executes prediction successfully | All 4 scores = 0.0% returned class 1 (prob 0.8937); avg = 100.0% returned class 0 (prob 0.0419) | Pass |
+| Invalid, fractional, or missing input | `assessment_average = "105"`, `assessment_count = "1.5"`, `code_module = ""`, missing features | Rejects out-of-range, fractional counts, and missing inputs with descriptive `ValueError` | Raised `assessment_average: score must be between 0 and 100.` and `assessment_count: enter a whole number (fractional values are not allowed).` | Pass |
 | Missing model/service | `MODEL_PATH` pointed to non-existent file | Raises clear `FileNotFoundError` prompting user to restore Step 3 model artifacts | Raised `FileNotFoundError: Saved model or metadata is missing. Restore your Step 3 files.` | Pass |
-| Same input through UI and inference code | Comparison between `python src/check_product_prediction.py` and UI "Load one existing example" | Output values, predicted class (0), and probability (0.0519) must match exactly | `data/reports/step5_ui_reference_prediction.csv` matched UI output identically across all fields | Pass |
+| Same input through UI and inference code | Comparison across `python src/check_product_prediction.py`, UI formatting, and `src/compare_independent_cases.py` | Output values, predicted class (0), and probability (0.0621) must match across all independent scenarios | Matched identically across Row 0 and all 14 independent verification scenarios | Pass |
 
 ## Screenshots and evidence
 - **Input Form Interface**: [01_app_form.png](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/docs/evidence/step5/01_app_form.png)
   - Displays loaded validation sample with all 20 indicators pre-filled, organized into demographic and engagement columns.
 - **Prediction Result & Decision Support**: [02_prediction_result.png](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/docs/evidence/step5/02_prediction_result.png)
-  - Displays the predicted class, risk status badge, probability, concrete supportive action steps, result table, and `Download this result as CSV` button.
+  - Displays the predicted class, risk status badge, probability (`6.21%`), concrete supportive action steps, result table, and `Download this result as CSV` button.
 - **Input Validation & Error Handling**: [03_validation_error.png](file:///c:/Users/devas/Downloads/Academic-Intervention-System-main/Academic-Intervention-System-main/docs/evidence/step5/03_validation_error.png)
   - Demonstrates rejection of an out-of-range value (`assessment_average = 105.0`) with clear inline guidance without unhandled tracebacks.
-- **Automated Unit Testing Evidence**: `Ran 5 tests in 0.001s, OK` via `python -m unittest test_product_predict -v`.
+- **Automated Unit Testing Evidence**: `Ran 10 tests, OK` via `python -m unittest test_product_predict -v`.
 - **Reference Prediction Output**: Saved to `data/reports/step5_ui_reference_prediction.csv`.
 
 ## Student Data Leakage & Split Audit (Response to NeuroNexus Feedback)
